@@ -63,6 +63,13 @@ export default function LatinSquaresPracticePage() {
           <Link href="/exam" className="font-medium text-accent hover:underline">
             90-minute Core Module Mock Examination
           </Link>
+          .{" "}
+          <Link
+            href="/feedback?topic=bug"
+            className="font-medium text-muted hover:text-foreground hover:underline"
+          >
+            Report a question issue or leave feedback
+          </Link>
           .
         </p>
       </section>

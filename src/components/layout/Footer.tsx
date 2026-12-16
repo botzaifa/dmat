@@ -126,6 +126,14 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/feedback"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Feedback
+                </Link>
+              </li>
+              <li>
                 <a
                   href="/sitemap.xml"
                   className="hover:text-foreground transition-colors"
@@ -144,6 +152,14 @@ export function Footer() {
             <p className="mt-3 text-xs font-medium text-foreground">
               Huzaifa Khan{" "}
               <span className="font-normal text-muted">(botzaifa)</span>
+            </p>
+            <p className="mt-1.5 text-[11px] text-muted">
+              <Link
+                href="/feedback?topic=feedback"
+                className="hover:text-accent transition-colors underline underline-offset-4 decoration-border-strong hover:decoration-accent"
+              >
+                Found a bug? Send feedback
+              </Link>
             </p>
             <ul className="mt-2.5 space-y-1.5 text-xs text-muted">
               {DEVELOPER_LINKS.map((item) => (

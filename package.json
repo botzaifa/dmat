@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "npx tsc --outDir .test-dist --rootDir src --module commonjs --moduleResolution node --target ES2020 --esModuleInterop --skipLibCheck --strict src/lib/latin-squares/__tests__/engine.test.ts src/lib/figure-sequences/__tests__/engine.test.ts src/lib/math-equations/__tests__/engine.test.ts src/lib/exam/__tests__/exam.test.ts && node --test .test-dist/lib/latin-squares/__tests__/engine.test.js .test-dist/lib/figure-sequences/__tests__/engine.test.js .test-dist/lib/math-equations/__tests__/engine.test.js .test-dist/lib/exam/__tests__/exam.test.js && rm -rf .test-dist"
+    "test": "npx tsc --outDir .test-dist --rootDir src --module commonjs --moduleResolution node --target ES2020 --esModuleInterop --skipLibCheck --strict src/lib/latin-squares/__tests__/engine.test.ts src/lib/figure-sequences/__tests__/engine.test.ts src/lib/math-equations/__tests__/engine.test.ts src/lib/exam/__tests__/exam.test.ts src/lib/feedback/__tests__/feedback.test.ts && node --test .test-dist/lib/latin-squares/__tests__/engine.test.js .test-dist/lib/figure-sequences/__tests__/engine.test.js .test-dist/lib/math-equations/__tests__/engine.test.js .test-dist/lib/exam/__tests__/exam.test.js .test-dist/lib/feedback/__tests__/feedback.test.js && rm -rf .test-dist"
   },
   "dependencies": {
     "next": "16.5.2",

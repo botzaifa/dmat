@@ -88,6 +88,13 @@ export default function ExamPage() {
             className="font-medium text-accent hover:underline"
           >
             dMAT Preparation Guide
+          </Link>{" "}
+          ·{" "}
+          <Link
+            href="/feedback?topic=bug"
+            className="font-medium text-muted hover:text-foreground hover:underline"
+          >
+            Report an issue or leave feedback
           </Link>
         </p>
       </section>

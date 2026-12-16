@@ -205,13 +205,19 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 border-t border-border pt-4">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                 <Link
                   href="/dmat-guide"
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline"
                 >
                   <span>Read the dMAT Preparation Guide &amp; FAQ</span>
                   <span aria-hidden="true">→</span>
+                </Link>
+                <Link
+                  href="/feedback"
+                  className="text-xs font-medium text-muted hover:text-foreground transition-colors"
+                >
+                  Leave feedback
                 </Link>
               </div>
             </div>

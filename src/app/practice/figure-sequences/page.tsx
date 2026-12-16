@@ -79,6 +79,13 @@ export default function FigureSequencesPracticePage() {
           <Link href="/exam" className="font-medium text-accent hover:underline">
             Core Module Mock Exam
           </Link>
+          .{" "}
+          <Link
+            href="/feedback?topic=bug"
+            className="font-medium text-muted hover:text-foreground hover:underline"
+          >
+            Report a question issue or leave feedback
+          </Link>
           .
         </p>
       </section>

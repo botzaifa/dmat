@@ -38,7 +38,7 @@ export function Header() {
 
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-1.5 overflow-x-auto py-1 sm:gap-2"
+          className="flex items-center gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2"
         >
           <Link
             href="/"

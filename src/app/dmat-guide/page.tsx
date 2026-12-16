@@ -219,7 +219,7 @@ export default function DmatGuidePage() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3 border-t border-border pt-6">
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border pt-6">
           <Link
             href="/exam"
             className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
@@ -232,6 +232,12 @@ export default function DmatGuidePage() {
             className="inline-flex items-center rounded-md border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
           >
             Browse All Modules
+          </Link>
+          <Link
+            href="/feedback?topic=feedback"
+            className="ml-auto text-xs font-medium text-muted hover:text-accent transition-colors"
+          >
+            Missing something? Send feedback →
           </Link>
         </div>
       </section>
