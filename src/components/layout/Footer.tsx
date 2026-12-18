@@ -134,6 +134,22 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link
+                  href="/privacy"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/terms"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+              <li>
                 <a
                   href="/sitemap.xml"
                   className="hover:text-foreground transition-colors"
@@ -183,11 +199,20 @@ export function Footer() {
 
         {/* Bottom Attribution & Disclaimer Bar */}
         <div className="mt-8 flex flex-col gap-2.5 border-t border-border pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] leading-relaxed text-muted/90">
-            © {currentYear} dMAT Practice · Independent study tool, not affiliated
-            with the official dMAT examination body.
-          </p>
-          <p className="text-xs text-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-relaxed text-muted/90">
+            <span>
+              © {currentYear} dMAT Practice · Independent study tool, not
+              affiliated with the official dMAT examination body.
+            </span>
+            <span aria-hidden="true">·</span>
+            <Link href="/privacy" className="hover:text-foreground transition-colors">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-foreground transition-colors">
+              Terms
+            </Link>
+          </div>
+          <p className="text-xs text-muted shrink-0">
             Developed by{" "}
             <a
               href="https://botzaifa.com"
