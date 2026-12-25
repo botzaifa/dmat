@@ -20,7 +20,7 @@ export function TimedModeControls({
   return (
     <div className="space-y-4">
       <div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+        <span className="text-sm font-medium text-foreground">
           Practice Mode
         </span>
         <div

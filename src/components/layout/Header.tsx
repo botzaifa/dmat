@@ -26,13 +26,8 @@ export function Header() {
             <span className="rounded-[2px] bg-border-strong" />
             <span className="rounded-[2px] bg-accent" />
           </span>
-          <span className="flex flex-col">
-            <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground leading-none">
-              dMAT Practice
-            </span>
-            <span className="hidden xl:inline-block mt-1 whitespace-nowrap text-[11px] font-medium tracking-wide text-muted leading-none">
-              Digital Master Test Preparation
-            </span>
+          <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-foreground leading-none">
+            dMAT Practice
           </span>
         </Link>
 
@@ -49,16 +44,6 @@ export function Header() {
             }`}
           >
             Overview
-          </Link>
-          <Link
-            href="/practice/latin-squares"
-            className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
-              isLatinSquaresActive
-                ? "bg-accent text-white"
-                : "border border-border-strong bg-surface text-foreground hover:border-accent hover:text-accent"
-            }`}
-          >
-            <span>Latin Squares</span>
           </Link>
           <Link
             href="/practice/figure-sequences"
@@ -80,6 +65,16 @@ export function Header() {
           >
             <span className="xl:hidden">Equations</span>
             <span className="hidden xl:inline">Mathematical Equations</span>
+          </Link>
+          <Link
+            href="/practice/latin-squares"
+            className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+              isLatinSquaresActive
+                ? "bg-accent text-white"
+                : "border border-border-strong bg-surface text-foreground hover:border-accent hover:text-accent"
+            }`}
+          >
+            <span>Latin Squares</span>
           </Link>
           <Link
             href="/exam"

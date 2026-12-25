@@ -240,7 +240,7 @@ export function ExamRunner({
       <div className="sticky top-[68px] z-20 rounded-xl border border-border-strong bg-surface px-4 py-3.5 shadow-[0_2px_8px_rgba(16,24,40,0.06)] sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+            <span className="text-xs font-semibold text-accent">
               {session.mode === "core_mock" ? "Mock Exam" : "Timed Practice"}
             </span>
             <span className="text-border-strong" aria-hidden="true">
@@ -276,8 +276,8 @@ export function ExamRunner({
               aria-label={`Time remaining ${formatDurationClock(remainingMs)}`}
               className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 font-mono text-sm font-semibold tabular-nums ${timerStyle}`}
             >
-              <span className="text-[11px] font-sans font-medium uppercase tracking-wide opacity-75">
-                Time Left
+              <span className="text-[11px] font-sans font-medium opacity-75">
+                Time left
               </span>
               <span>{formatDurationClock(remainingMs)}</span>
             </div>
@@ -314,11 +314,11 @@ export function ExamRunner({
         <section className="rounded-xl border border-border-strong bg-surface p-5 sm:p-7 lg:col-span-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                {currentQuestion.sectionTitle}
-              </p>
-              <h2 className="mt-0.5 font-mono text-base font-semibold text-foreground">
+              <h2 className="font-mono text-base font-semibold text-foreground">
                 Question {session.currentIndex + 1} of {totalQuestions}
+                <span className="ml-2 font-sans text-xs font-normal text-muted">
+                  ({currentQuestion.sectionTitle})
+                </span>
               </h2>
             </div>
 

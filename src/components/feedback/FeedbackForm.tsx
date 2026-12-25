@@ -140,7 +140,7 @@ export function FeedbackForm({ initialTopic }: FeedbackFormProps) {
             <div>
               <label
                 htmlFor="feedback-name"
-                className="block text-xs font-semibold uppercase tracking-wider text-muted"
+                className="block text-sm font-medium text-foreground"
               >
                 Name
               </label>
@@ -163,7 +163,7 @@ export function FeedbackForm({ initialTopic }: FeedbackFormProps) {
             <div>
               <label
                 htmlFor="feedback-email"
-                className="block text-xs font-semibold uppercase tracking-wider text-muted"
+                className="block text-sm font-medium text-foreground"
               >
                 Email
               </label>
@@ -185,7 +185,7 @@ export function FeedbackForm({ initialTopic }: FeedbackFormProps) {
           </div>
 
           <fieldset className="space-y-2.5">
-            <legend className="block text-xs font-semibold uppercase tracking-wider text-muted">
+            <legend className="block text-sm font-medium text-foreground">
               Topic
             </legend>
             <div className="grid gap-2 sm:grid-cols-2">
@@ -238,7 +238,7 @@ export function FeedbackForm({ initialTopic }: FeedbackFormProps) {
           <div>
             <label
               htmlFor="feedback-message"
-              className="block text-xs font-semibold uppercase tracking-wider text-muted"
+              className="block text-sm font-medium text-foreground"
             >
               Message
             </label>

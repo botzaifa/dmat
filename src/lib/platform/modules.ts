@@ -14,18 +14,6 @@ export interface PlatformModule {
 
 export const PLATFORM_MODULES: readonly PlatformModule[] = [
   {
-    id: "latin-squares",
-    slug: "latin-squares",
-    title: "Latin Squares",
-    category: "Logical Deduction",
-    status: "available",
-    href: "/practice/latin-squares",
-    shortDescription:
-      "Deduce the missing symbol in a 5×5 grid of A–E where every symbol appears exactly once per row and column.",
-    questionFormat: "5×5 Symbolic Grid · Single Target",
-    sessionLengthLabel: "20 Questions · 3 Difficulty Levels",
-  },
-  {
     id: "figure-sequences",
     slug: "figure-sequences",
     title: "Figure Sequences",
@@ -50,6 +38,18 @@ export const PLATFORM_MODULES: readonly PlatformModule[] = [
     sessionLengthLabel: "20 Questions · 3 Difficulty Levels",
   },
   {
+    id: "latin-squares",
+    slug: "latin-squares",
+    title: "Latin Squares",
+    category: "Logical Deduction",
+    status: "available",
+    href: "/practice/latin-squares",
+    shortDescription:
+      "Deduce the missing symbol in a 5×5 grid of A–E where every symbol appears exactly once per row and column.",
+    questionFormat: "5×5 Symbolic Grid · Single Target",
+    sessionLengthLabel: "20 Questions · 3 Difficulty Levels",
+  },
+  {
     id: "general-academic",
     slug: "general-academic",
     title: "General Academic Module",
@@ -57,31 +57,8 @@ export const PLATFORM_MODULES: readonly PlatformModule[] = [
     status: "upcoming",
     href: null,
     shortDescription:
-      "Practice structured academic reasoning, data interpretation, and analytical comprehension items.",
+      "90-minute Subject Module planned for a future update.",
     questionFormat: "Analytical Comprehension",
     sessionLengthLabel: "Planned Module",
-  },
-] as const;
-
-export interface RoadmapCapability {
-  title: string;
-  description: string;
-}
-
-export const UPCOMING_CAPABILITIES: readonly RoadmapCapability[] = [
-  {
-    title: "General Academic Module (90 Minutes)",
-    description:
-      "The Subject Module covering academic reasoning, data interpretation, and analytical comprehension.",
-  },
-  {
-    title: "Complete Core + Subject Examination",
-    description:
-      "Full end-to-end dMAT simulation pairing the 90-minute Core Module with a 30-minute break and the 90-minute Subject Module.",
-  },
-  {
-    title: "Cross-Attempt Analytics",
-    description:
-      "Expanded longitudinal tracking across difficulty tiers, module categories, and completion pacing.",
   },
 ] as const;

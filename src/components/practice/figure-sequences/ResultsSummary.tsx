@@ -41,14 +41,11 @@ export function ResultsSummary({
       <section className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-              Session Complete
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               Figure Sequences Results
             </h1>
           </div>
-          <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-foreground">
+          <span className="rounded-md border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-foreground">
             {getDifficultyLabel(difficulty)} · {total} Questions
           </span>
         </div>
@@ -184,7 +181,7 @@ export function ResultsSummary({
             />
 
             <div className="rounded-lg border border-border bg-background p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <p className="text-xs font-semibold text-foreground">
                 Pattern Rule
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-foreground">

@@ -127,10 +127,7 @@ export function MockExamWorkspace() {
 
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-              Examination Simulator
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               dMAT Core Module Mock Examination
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
@@ -163,7 +160,7 @@ export function MockExamWorkspace() {
                 key={sec.moduleId}
                 className="rounded-lg border border-border bg-background p-4"
               >
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+                <p className="font-mono text-xs font-medium text-muted">
                   Section {idx + 1}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-foreground">

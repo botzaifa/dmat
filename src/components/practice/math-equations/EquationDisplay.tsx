@@ -90,7 +90,7 @@ export function EquationDisplay({
           compact ? "px-4 py-2.5" : "px-5 py-3"
         }`}
       >
-        <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+        <span className="text-sm font-medium text-accent">
           What number does
         </span>
         <span
@@ -100,7 +100,7 @@ export function EquationDisplay({
         >
           <MathFormula text={target} />
         </span>
-        <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+        <span className="text-sm font-medium text-accent">
           correspond to?
         </span>
       </div>

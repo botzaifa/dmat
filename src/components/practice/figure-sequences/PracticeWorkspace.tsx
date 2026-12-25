@@ -364,10 +364,17 @@ export function PracticeWorkspace() {
                 Figure Sequences Practice
               </h1>
               <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-                Examine the sequence of geometric figures, deduce the underlying
-                visual rule across rotation, movement, quantity, shading, or
-                alternation, and select the missing figure marked{" "}
-                <span className="font-mono font-semibold text-accent">?</span>.
+                Examine the four 4×4 coloured matrices, identify the underlying
+                movement, rotation, and colour rules, and choose the matching
+                continuation matrices for{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  Image 1
+                </span>{" "}
+                and{" "}
+                <span className="font-mono font-semibold text-foreground">
+                  Image 2
+                </span>
+                .
               </p>
             </div>
             {seenCount > 0 && (
@@ -382,10 +389,10 @@ export function PracticeWorkspace() {
         {savedActiveSession && (
           <div className="flex flex-col gap-4 rounded-xl border border-accent-border bg-accent-soft/60 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+              <p className="text-sm font-semibold text-accent">
                 Session in Progress
               </p>
-              <p className="mt-1 text-sm font-medium text-foreground">
+              <p className="mt-0.5 text-sm text-foreground">
                 Unfinished {getDifficultyLabel(savedActiveSession.difficulty)}{" "}
                 session · Question{" "}
                 {Math.min(
@@ -720,7 +727,7 @@ export function PracticeWorkspace() {
                 <p className="font-medium">
                   {currentAnswerRecord.isCorrect ? (
                     <>
-                      Correct —{" "}
+                      Correct:{" "}
                       <span className="font-mono font-semibold">
                         {formatFigurePairDisplay(currentQuestion.answer)}
                       </span>{" "}
@@ -728,7 +735,7 @@ export function PracticeWorkspace() {
                     </>
                   ) : (
                     <>
-                      Incorrect — the correct answer is{" "}
+                      Incorrect: the correct answer is{" "}
                       <span className="font-mono font-semibold">
                         {formatFigurePairDisplay(currentQuestion.answer)}
                       </span>{" "}

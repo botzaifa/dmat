@@ -11,7 +11,7 @@ import { buildPageMetadata } from "@/lib/seo/site";
 import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Feedback & Suggestions",
+  title: "Feedback",
   description:
     "Share feedback, report a question issue, or suggest new features and modules for dMAT Practice.",
   path: "/feedback",
@@ -41,10 +41,7 @@ export default function FeedbackPage() {
       </nav>
 
       <header className="mt-4 pb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Support &amp; Suggestions
-        </p>
-        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Feedback &amp; Bug Reports
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">

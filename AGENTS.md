@@ -15,3 +15,129 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+---
+
+# AGENTS.md
+
+Context and engineering guidelines for working on **dMAT Practice** (built by Huzaifa Khan / `botzaifa.com`).
+
+## Overview
+
+**dMAT Practice** is a free Next.js (App Router, Next.js 16.5.2, React 19, TypeScript strict, Tailwind CSS v4) web application for preparing for the Digital Master Test (dMAT).
+
+- All practice questions (Latin Squares, Figure Sequences, Mathematical Equations) are generated programmatically in the browser and mathematically verified.
+- Supports three study modes: **Untimed Practice** (immediate feedback + step-by-step solutions), **Timed Practice** (configurable countdown per module, 25 min default preset), and the **90-Minute Core Module Mock Examination** (60 questions across all 3 Core sections sharing one wall-clock countdown).
+- No user accounts or database are used; active sessions, seen question signatures, and history persist in browser `localStorage`. Only `/api/feedback` touches the network (Resend API).
+
+## Strict Copy, Title & Design Guidelines
+
+1. **Never use em dashes (`—`).** Use periods, commas, colons, normal hyphens (`-`), or parentheses instead across all UI text, metadata, docs, comments, tests, and generated explanations. (Only the Next.js auto-generated header above is left untouched.)
+2. **Keep page `<title>` and navbar branding minimal.**
+   - Home (`/`) title is `"dMAT Practice"` (`absoluteTitle: true`).
+   - Subpages use `"<Page> | dMAT Practice"` via the root `template: "%s | dMAT Practice"`.
+   - Navbar shows clean single-line `dMAT Practice` next to the 2x2 favicon mark without extra subtitle lines.
+3. **Avoid AI-template UI and verbose copy.**
+   - Remove uppercase tracking-wider eyebrows everywhere across the site (no tiny uppercase label lines above headings, cards, form labels, or footer columns); use sentence-case hierarchy, font weight, subtle borders, or inline highlights instead.
+   - Keep the homepage concise and low-text: short single-line hero subtext (no multi-line hero paragraphs), no `<dl>` hero stat strips, no 3-column "How it works" marketing grids, no duplicate mock-exam promo banners, and no `"Digital Master Test"` inside the visible homepage hero copy.
+   - Always keep module ordering consistent with the official dMAT sequence across navigation, footer, module list, and exam sections: **1. Figure Sequences**, **2. Mathematical Equations**, **3. Latin Squares**, **4. General Academic Module**.
+   - Highlight the core guarantees prominently in the hero (`Completely free`, `No sign-up`, `Zero user data stored`) using direct, user-facing language.
+   - Use compact `i` info buttons inside [ModuleGrid.tsx](file:///home/huzi/Code/personal/Exams/dMAT/src/components/landing/ModuleGrid.tsx) so optional module descriptions stay hidden until clicked.
+   - Do not use pulsing/colored status-dot pills (`rounded-full` status chips), fake `"STEP 01"` labels, or filler buzzwords ("seamless", "effortless", "rigorous", "calm").
+   - **Always update `AGENTS.md`** after any structural, copy, design, or rule change.
+4. **Theme Palette (`src/app/globals.css`, `icon.svg`, `opengraph-image.tsx`).**
+   - Brand accent matches the official dMAT preparatory PDF (`public/dMAT_Preparatoy-Materials.pdf`):
+     - `--accent: #9e005d`
+     - `--accent-hover: #7d0049`
+     - `--accent-soft: #f9eef4`
+     - `--accent-border: #e6bfd4`
+   - Do not reintroduce blue (`#1d3b8b`, `blue-*`, `indigo-*`) UI accents.
+   - Neutral paper surface palette: `--background: #f8f8f6`, `--surface: #ffffff`, `--foreground: #14181f`.
+5. **Footer Attribution.**
+   - Link `Huzaifa Khan (botzaifa)` to `https://botzaifa.com` cleanly without duplicating links, and keep `Developed by botzaifa.com` at the bottom right alongside `/privacy` and `/terms`.
+
+## Project Structure
+
+```text
+public/
+└── dMAT_Preparatoy-Materials.pdf        # Official dMAT prep PDF reference (137 pages)
+src/
+├── app/
+│   ├── api/feedback/route.ts            # POST /api/feedback (honeypot + Resend email delivery)
+│   ├── dmat-guide/page.tsx              # Study guide & FAQ (`/dmat-guide`)
+│   ├── exam/page.tsx                    # 90-minute Core Mock Exam workspace (`/exam`)
+│   ├── feedback/page.tsx                # Feedback & bug report page (`/feedback`)
+│   ├── practice/
+│   │   ├── figure-sequences/page.tsx    # Figure Sequences practice (`/practice/figure-sequences`)
+│   │   ├── latin-squares/page.tsx       # Latin Squares practice (`/practice/latin-squares`)
+│   │   └── mathematical-equations/page.tsx # Mathematical Equations practice (`/practice/mathematical-equations`)
+│   ├── privacy/page.tsx                 # Privacy Policy (`/privacy`)
+│   ├── terms/page.tsx                   # Terms & Conditions (`/terms`)
+│   ├── globals.css                      # Tailwind v4 theme variables & animation
+│   ├── icon.svg                         # 2x2 brand favicon (#9e005d)
+│   ├── layout.tsx                       # Root layout, Geist fonts, metadata template
+│   ├── opengraph-image.tsx              # Dynamic OG social image (1200x630)
+│   ├── twitter-image.tsx                # Re-exports opengraph-image
+│   ├── page.tsx                         # Landing page (`/`)
+│   ├── robots.ts                        # /robots.txt
+│   └── sitemap.ts                       # /sitemap.xml
+├── components/
+│   ├── exam/                            # ExamRunner, ExamQuestionView, ExamResults, MockExamWorkspace, ExamHistoryPanel, TimedModeControls
+│   ├── feedback/FeedbackForm.tsx        # Client form with query prefill (?topic=bug|feedback)
+│   ├── landing/                         # HeroPreviewGrid, ModuleGrid
+│   ├── layout/                          # Header, Footer
+│   ├── practice/
+│   │   ├── figure-sequences/            # FigureSvg (4x4 canvas), SequenceStrip, PracticeWorkspace, ResultsSummary
+│   │   ├── latin-squares/               # LatinSquareGrid (alpha-epsilon / 1-5), PracticeWorkspace, ResultsSummary
+│   │   └── math-equations/              # EquationDisplay, PracticeWorkspace, ResultsSummary
+│   └── seo/JsonLd.tsx                   # JSON-LD script injector
+└── lib/
+    ├── exam/                            # blueprint, wall-clock timer, generator, grading, localStorage, tests
+    ├── feedback/                        # validation schema, email template, tests
+    ├── figure-sequences/                # 4x4 colored matrix rules (4 given + 2 missing, 3 options each), serializer, tests
+    ├── latin-squares/                   # 5x5 A-E solver, causal step trace, generator, storage, tests
+    ├── math-equations/                  # A-D in [1..20] AST, rule families, RREF + bounded verifier, tests
+    ├── platform/modules.ts              # Landing module directory & upcoming roadmap
+    └── seo/                             # site URL resolution, metadata helper, Schema.org builders
+```
+
+## Core Module Specifications & Invariants
+
+### 1. Latin Squares (`src/lib/latin-squares/`)
+- **Format**: 5x5 grid with symbols `A, B, C, D, E` appearing once per row and once per column, with column headers `α, β, γ, δ, ε` and row headers `1–5` (e.g. `γ3`).
+- **Uniqueness**: `isTargetUniquelyDetermined` proves across all valid completions that only `answer` fits `?`.
+- **Difficulty tiers** (differentiated primarily by causal deduction depth, aligned with PDF pp. 25–32):
+  - `easy`: `10–12` clues, `1–2` deduction steps to `?`.
+  - `medium`: `9–11` clues, `3–5` causal deduction steps across intersecting rows/columns (`wavesToTarget >= 2`).
+  - `hard`: `8–11` clues, `initialTargetCandidates >= 3`, deep multi-wave chains (`>= 5` causal steps), subset logic, or lookahead.
+- **Storage keys**: `dmat_ls_seen_signatures_v1`, `dmat_ls_session_history_v1`, `dmat_ls_active_session_v1`.
+
+### 2. Mathematical Equations (`src/lib/math-equations/`)
+- **Domain & notation**: Uppercase variables (`A, B` for Easy, `A, B, C` for Medium, `A, B, C, D` for Hard), each strictly an integer in `1..20`. Explicit `×` and `÷` operators, no exponents (`²`), no parentheses in given equation lines.
+- **Verifier (`verifier.ts`)**: Independently checks systems via exact rational RREF or constrained `[1..20]^n` search, rejecting ambiguous or out-of-range systems and verifying all 5 integer options lie in `1..20`.
+- **Storage keys**: `dmat_me_seen_signatures_v1`, `dmat_me_session_history_v1`, `dmat_me_active_session_v1`.
+
+### 3. Figure Sequences (`src/lib/figure-sequences/`)
+- **Format (aligned with PDF pp. 7–16)**: 4 given `4x4` colored matrices followed by 2 missing targets (`Image 1` and `Image 2`). Each target `?` has 3 vertically stacked candidate matrices (`Matrix 1`, `Matrix 2`, `Matrix 3`). Answer strings use `"<1|2|3>-<1|2|3>"` (`FigurePairCode`).
+- **Physics invariants**: Figures never disappear, never change size, and never occupy the same `(row, col)` cell across any of the 6 frames (`hasOverlap === false`). Rules include horizontal/vertical/diagonal bounces, outer-perimeter travel, `x + 1` step acceleration, 4-direction cycles, 90° rotations, and 2–5 color cycles (`1` figure in Easy, `2–3` in Medium, `3–4` in Hard).
+- **Storage keys**: `dmat_fs_seen_signatures_v2`, `dmat_fs_session_history_v1`, `dmat_fs_active_session_v2`. Legacy v1 active sessions are safely ignored.
+
+### 4. Examination Simulator & Timer (`src/lib/exam/`)
+- **Blueprint (`timer.ts`)**: `CORE_MOCK_DURATION_MINUTES = 90` shared across 3 sections x 20 questions (`60` total). `DEFAULT_TIMED_PRACTICE_MINUTES = 25` (nominal PDF subtest guidance, user-configurable). `breakAfterMinutes: 30` reserved for future Core + Subject exam integration.
+- **Wall-clock persistence**: Timers compute remaining time from `deadlineAt - Date.now()` so reloads and inactive tabs cannot drift. `ExamRunner` persists changes cleanly via `useCallback` rather than during render (`MockExamWorkspace` / `storage.ts`).
+- **Exam storage keys**: `dmat_exam_active_mock_v1`, `dmat_exam_active_timed_v1_<module>`, `dmat_exam_history_v1`, `dmat_exam_last_result_v1_<id>`.
+
+### 5. Subject Module / General Academic Module (Future Work)
+- **Not yet implemented in code.** Complete reference from PDF pp. 33–136 is stored in [differentiation.md](differentiation.md) (90-minute Subject Module after a 30-minute break, passage/diagram stimulus + 4-option `a–d` questions).
+
+## Environment Variables & Commands
+
+- Optional env vars:
+  - `RESEND_API_KEY`: enables `/api/feedback` email delivery via Resend.
+  - `RESEND_FROM_EMAIL`: optional verified sender override.
+  - `FEEDBACK_TO_EMAIL`: optional recipient override (defaults in `src/lib/feedback/schema.ts`).
+  - `NEXT_PUBLIC_SITE_URL` / `SITE_URL`: optional canonical URL override (otherwise uses Vercel env vars or `http://localhost:3000`).
+- Verification commands:
+  - `npm test` (compiles and runs all 5 unit test suites in `node --test`, 28 tests)
+  - `npm run lint` (ESLint)
+  - `npm run build` (Next.js 16 production build with Cache Components)

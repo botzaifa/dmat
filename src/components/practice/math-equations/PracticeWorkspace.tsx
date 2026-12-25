@@ -377,9 +377,9 @@ export function PracticeWorkspace() {
                 Mathematical Equations Practice
               </h1>
               <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">
-                Analyze systems of equations with shared unknown variables,
-                deduce variable relationships through substitution, elimination,
-                and algebraic structure, and compute the target expression.
+                Solve systems of equations with unknown uppercase letters (A–D)
+                representing whole numbers from 1 to 20 using substitution and
+                elimination.
               </p>
             </div>
             {seenCount > 0 && (
@@ -394,10 +394,10 @@ export function PracticeWorkspace() {
         {savedActiveSession && (
           <div className="flex flex-col gap-4 rounded-xl border border-accent-border bg-accent-soft/60 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+              <p className="text-sm font-semibold text-accent">
                 Session in Progress
               </p>
-              <p className="mt-1 text-sm font-medium text-foreground">
+              <p className="mt-0.5 text-sm text-foreground">
                 Unfinished {getDifficultyLabel(savedActiveSession.difficulty)}{" "}
                 session · Question{" "}
                 {Math.min(
@@ -687,11 +687,11 @@ export function PracticeWorkspace() {
 
         {/* Answer Options */}
         <div className="mt-8">
-          <p className="text-center text-xs font-medium tracking-wider text-muted">
-            <span className="uppercase">Select the value of</span>{" "}
+          <p className="text-center text-xs font-medium text-muted">
+            Select the value of{" "}
             <MathFormula
               text={currentQuestion.formattedTarget}
-              className="text-sm font-semibold normal-case"
+              className="text-sm font-semibold"
             />
           </p>
 
@@ -793,7 +793,8 @@ export function PracticeWorkspace() {
                 >
                   {currentAnswerRecord.isCorrect ? (
                     <p className="font-medium">
-                      Correct — <MathFormula text={currentQuestion.formattedTarget} />{" "}
+                      Correct:{" "}
+                      <MathFormula text={currentQuestion.formattedTarget} />{" "}
                       equals{" "}
                       <span className="font-mono font-semibold">
                         {formatOptionValue(currentQuestion.correctValue)}
@@ -806,7 +807,7 @@ export function PracticeWorkspace() {
                     </p>
                   ) : (
                     <p className="font-medium">
-                      Incorrect — the correct answer is{" "}
+                      Incorrect: the correct answer is{" "}
                       <span className="font-mono font-semibold">
                         {currentQuestion.answer} (
                         {formatOptionValue(currentQuestion.correctValue)})
@@ -835,7 +836,7 @@ export function PracticeWorkspace() {
               </div>
 
               <div className="rounded-lg border border-border bg-background p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                <p className="text-xs font-semibold text-foreground">
                   Step-by-Step Solution
                 </p>
                 <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-foreground tabular-nums">

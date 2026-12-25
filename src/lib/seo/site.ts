@@ -53,7 +53,7 @@ export function buildPageMetadata(params: {
 }): Metadata {
   const fullTitle = params.absoluteTitle
     ? params.title
-    : `${params.title} · ${SITE_NAME}`;
+    : `${params.title} | ${SITE_NAME}`;
 
   return {
     title: params.absoluteTitle ? { absolute: params.title } : params.title,
@@ -74,7 +74,7 @@ export function buildPageMetadata(params: {
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: `${SITE_NAME} — ${SITE_TAGLINE}`,
+          alt: `${SITE_NAME}: ${SITE_TAGLINE}`,
         },
       ],
     },

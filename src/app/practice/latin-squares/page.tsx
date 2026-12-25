@@ -9,7 +9,7 @@ import {
 } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "dMAT Latin Squares Practice Questions",
+  title: "Latin Squares",
   description:
     "Practice 5×5 dMAT Latin Squares puzzles programmatically generated with verified unique solutions across Easy, Medium, and Hard difficulty levels, in untimed or timed mode.",
   path: "/practice/latin-squares",

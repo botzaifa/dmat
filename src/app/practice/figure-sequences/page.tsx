@@ -9,9 +9,9 @@ import {
 } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "dMAT Figure Sequences Practice Questions",
+  title: "Figure Sequences",
   description:
-    "Practice dMAT Figure Sequences with programmatically generated visual reasoning puzzles testing rotation, movement, addition/removal, shading, alternation, and combined patterns.",
+    "Practice dMAT Figure Sequences with programmatically generated 4×4 coloured matrices (4 given + 2 missing targets) testing movement, acceleration, rotation, and colour rules.",
   path: "/practice/figure-sequences",
   keywords: [
     "dMAT Figure Sequences practice",
@@ -56,12 +56,12 @@ export default function FigureSequencesPracticePage() {
           About dMAT Figure Sequences
         </h2>
         <p className="mt-2 leading-relaxed">
-          Figure Sequences evaluate non-verbal pattern recognition across a
-          sequence of geometric figures with one missing frame. Questions cover
-          clockwise and counterclockwise rotations, object movement across
-          tracks, element addition and removal, size and shape progressions,
-          shading alternations, and combined multi-attribute transformations.
-          Combine Figure Sequences with{" "}
+          Figure Sequences evaluate non-verbal pattern recognition across four
+          given 4×4 coloured matrices followed by two missing target matrices
+          (Image 1 and Image 2), with three options per target. Questions cover
+          horizontal, vertical, and diagonal bounces, outer-perimeter movement,
+          x + 1 step acceleration, 90° rotations, and colour cycles. Combine
+          Figure Sequences with{" "}
           <Link
             href="/practice/mathematical-equations"
             className="font-medium text-accent hover:underline"

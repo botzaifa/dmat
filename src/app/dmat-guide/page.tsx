@@ -8,7 +8,7 @@ import {
 } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "dMAT Preparation Guide & FAQ",
+  title: "dMAT Guide",
   description:
     "Overview of the Digital Master Test (dMAT) Core Module, General Academic Module, practice question formats for Figure Sequences, Mathematical Equations, and Latin Squares, and study tips.",
   path: "/dmat-guide",
@@ -30,7 +30,7 @@ const FAQ_ITEMS = [
   {
     question: "What is the dMAT General Academic Module?",
     answer:
-      "Alongside the Core Module, the Digital Master Test includes a 90-minute Subject Module—for the Indian APS route, this is the General Academic Module. On dMAT Practice, the General Academic Module is listed on the roadmap for an upcoming release so students can eventually practise both 90-minute modules together.",
+      "Alongside the Core Module, the Digital Master Test includes a 90-minute Subject Module (for the Indian APS route, this is the General Academic Module). On dMAT Practice, the General Academic Module is listed on the roadmap for an upcoming release so students can eventually practise both 90-minute modules together.",
   },
   {
     question: "Are the practice questions static or dynamically generated?",
@@ -74,10 +74,7 @@ export default function DmatGuidePage() {
       </nav>
 
       <header className="mt-4 border-b border-border pb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Study Reference
-        </p>
-        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           dMAT Preparation Guide &amp; FAQ
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted">
@@ -99,8 +96,8 @@ export default function DmatGuidePage() {
               <h3 className="text-base font-semibold text-foreground">
                 Core Module
               </h3>
-              <span className="rounded-full border border-success-border bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
-                90 Minutes · Live
+              <span className="shrink-0 whitespace-nowrap font-mono text-xs font-medium text-success">
+                90 min · Live
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -116,7 +113,7 @@ export default function DmatGuidePage() {
                   Figure Sequences
                 </Link>{" "}
                 <span className="text-muted">
-                  — 4 given + 2 missing 4×4 coloured matrices with movement,
+                  : 4 given + 2 missing 4×4 coloured matrices with movement,
                   acceleration, rotation, and colour rules.
                 </span>
               </li>
@@ -128,7 +125,7 @@ export default function DmatGuidePage() {
                   Mathematical Equations
                 </Link>{" "}
                 <span className="text-muted">
-                  — Integer systems (A–D from 1 to 20) solved by substitution
+                  : Integer systems (A–D from 1 to 20) solved by substitution
                   and elimination.
                 </span>
               </li>
@@ -140,7 +137,7 @@ export default function DmatGuidePage() {
                   Latin Squares
                 </Link>{" "}
                 <span className="text-muted">
-                  — 5×5 symbolic deduction (A–E) with α–ε / 1–5 step paths.
+                  : 5×5 symbolic deduction (A–E) with α–ε / 1–5 step paths.
                 </span>
               </li>
             </ul>
@@ -151,8 +148,8 @@ export default function DmatGuidePage() {
               <h3 className="text-base font-semibold text-foreground">
                 General Academic Module (Subject Module)
               </h3>
-              <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
-                90 Minutes · Planned
+              <span className="shrink-0 whitespace-nowrap font-mono text-xs font-medium text-muted">
+                90 min · Planned
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted">
@@ -186,7 +183,7 @@ export default function DmatGuidePage() {
         <div className="mt-5 grid gap-6 sm:grid-cols-3">
           <div>
             <p className="font-mono text-xs font-semibold text-accent">
-              STEP 01
+              1.
             </p>
             <h3 className="mt-1 text-sm font-semibold text-foreground">
               Build Accuracy Untimed
@@ -198,7 +195,7 @@ export default function DmatGuidePage() {
           </div>
           <div>
             <p className="font-mono text-xs font-semibold text-accent">
-              STEP 02
+              2.
             </p>
             <h3 className="mt-1 text-sm font-semibold text-foreground">
               Add Custom Timed Drills
@@ -211,7 +208,7 @@ export default function DmatGuidePage() {
           </div>
           <div>
             <p className="font-mono text-xs font-semibold text-accent">
-              STEP 03
+              3.
             </p>
             <h3 className="mt-1 text-sm font-semibold text-foreground">
               Take 90-Min Core Mock Exams

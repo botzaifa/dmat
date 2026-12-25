@@ -79,22 +79,17 @@ export function ExamResults({
       <section className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-              {result.mode === "core_mock"
-                ? "Core Module Mock Examination"
-                : "Timed Practice"}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               {result.title} Results
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-foreground">
+            <span className="rounded-md border border-border bg-surface-muted px-3 py-1 text-xs font-medium text-foreground">
               {formatExamDifficulty(result.difficulty)} · {result.totalQuestions}{" "}
               Questions
             </span>
             {result.autoSubmitted && (
-              <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+              <span className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
                 Auto-Submitted (Time Expired)
               </span>
             )}

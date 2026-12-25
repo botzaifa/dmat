@@ -2,11 +2,6 @@ import Link from "next/link";
 
 const DEVELOPER_LINKS = [
   {
-    label: "botzaifa.com",
-    href: "https://botzaifa.com",
-    external: true,
-  },
-  {
     label: "GitHub",
     href: "https://github.com/botzaifa",
     external: true,
@@ -67,18 +62,10 @@ export function Footer() {
 
           {/* Practice Modules */}
           <div className="lg:col-span-3">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold text-foreground">
               Practice &amp; Exam
             </p>
             <ul className="mt-3 space-y-2 text-xs text-muted">
-              <li>
-                <Link
-                  href="/practice/latin-squares"
-                  className="hover:text-foreground transition-colors"
-                >
-                  Latin Squares
-                </Link>
-              </li>
               <li>
                 <Link
                   href="/practice/figure-sequences"
@@ -97,6 +84,14 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/practice/latin-squares"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Latin Squares
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/exam"
                   className="font-medium text-accent hover:underline"
                 >
@@ -108,7 +103,7 @@ export function Footer() {
 
           {/* Resources */}
           <div className="lg:col-span-2">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold text-foreground">
               Resources
             </p>
             <ul className="mt-3 space-y-2 text-xs text-muted">
@@ -162,20 +157,18 @@ export function Footer() {
 
           {/* Developer Attribution & Links */}
           <div className="lg:col-span-2">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold text-foreground">
               Developer
             </p>
             <p className="mt-3 text-xs font-medium text-foreground">
-              Huzaifa Khan{" "}
-              <span className="font-normal text-muted">(botzaifa)</span>
-            </p>
-            <p className="mt-1.5 text-[11px] text-muted">
-              <Link
-                href="/feedback?topic=feedback"
-                className="hover:text-accent transition-colors underline underline-offset-4 decoration-border-strong hover:decoration-accent"
+              <a
+                href="https://botzaifa.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-accent transition-colors"
               >
-                Found a bug? Send feedback
-              </Link>
+                Huzaifa Khan (botzaifa)
+              </a>
             </p>
             <ul className="mt-2.5 space-y-1.5 text-xs text-muted">
               {DEVELOPER_LINKS.map((item) => (

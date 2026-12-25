@@ -64,7 +64,7 @@ export function ExamQuestionView({
 
         {revealSolution && (
           <div className="rounded-lg border border-border bg-background p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold text-foreground">
               Pattern Explanation
             </p>
             <p className="mt-1.5 text-sm leading-relaxed text-foreground">
@@ -95,13 +95,11 @@ export function ExamQuestionView({
         />
 
         <div>
-          <p className="text-center text-xs font-medium tracking-wider text-muted">
-            <span className="uppercase">
-              {revealSolution ? "Answer Options for" : "Select the value of"}
-            </span>{" "}
+          <p className="text-center text-xs font-medium text-muted">
+            {revealSolution ? "Answer options for " : "Select the value of "}
             <MathFormula
               text={q.formattedTarget}
-              className="text-sm font-semibold normal-case"
+              className="text-sm font-semibold"
             />
           </p>
 
@@ -169,7 +167,7 @@ export function ExamQuestionView({
 
         {revealSolution && (
           <div className="rounded-lg border border-border bg-background p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+            <p className="text-xs font-semibold text-foreground">
               Step-by-Step Solution
             </p>
             <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-foreground tabular-nums">
@@ -210,7 +208,7 @@ export function ExamQuestionView({
         />
 
         <div className="w-full sm:w-auto">
-          <p className="text-center text-xs font-medium uppercase tracking-wider text-muted sm:text-left">
+          <p className="text-center text-xs font-medium text-muted sm:text-left">
             {revealSolution ? "Options" : "Select symbol for ?"}
           </p>
 
@@ -280,7 +278,7 @@ export function ExamQuestionView({
 
       {revealSolution && (
         <div className="rounded-lg border border-border bg-background p-4 text-sm text-foreground">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <p className="text-xs font-semibold text-foreground">
             Solution Path
           </p>
           {puzzle.analysis.steps && puzzle.analysis.steps.length > 0 ? (

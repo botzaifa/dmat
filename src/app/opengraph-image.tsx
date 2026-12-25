@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "dMAT Practice — Digital Master Test Preparation & Mock Examinations";
+  "dMAT Practice: Digital Master Test Preparation & Mock Examinations";
 export const size = {
   width: 1200,
   height: 630,

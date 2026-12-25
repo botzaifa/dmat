@@ -9,9 +9,9 @@ import {
 } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "90-Minute Core Module Mock Examination",
+  title: "Core Mock Exam",
   description:
-    "Take a realistic 90-minute dMAT Core Module mock examination combining Figure Sequences, Mathematical Equations, and Latin Squares under one shared countdown timer.",
+    "Take a 90-minute dMAT Core Module mock examination combining Figure Sequences, Mathematical Equations, and Latin Squares under one shared countdown timer.",
   path: "/exam",
   keywords: [
     "dMAT mock exam",
@@ -54,8 +54,8 @@ export default function ExamPage() {
         </h2>
         <p className="mt-2 leading-relaxed">
           The dMAT Core Module assesses analytical and quantitative reasoning
-          across three sections—Figure Sequences, Mathematical Equations, and
-          Latin Squares—within a single 90-minute examination window. In this
+          across three sections (Figure Sequences, Mathematical Equations, and
+          Latin Squares) within a single 90-minute examination window. In this
           simulator, all three sections share one continuous countdown timer,
           allowing you to move between questions, mark items for review, and
           analyze section-wise accuracy after submission.

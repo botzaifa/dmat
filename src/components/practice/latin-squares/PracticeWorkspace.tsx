@@ -396,10 +396,10 @@ export function PracticeWorkspace() {
         {savedActiveSession && (
           <div className="flex flex-col gap-4 rounded-xl border border-accent-border bg-accent-soft/60 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-accent">
+              <p className="text-sm font-semibold text-accent">
                 Session in Progress
               </p>
-              <p className="mt-1 text-sm font-medium text-foreground">
+              <p className="mt-0.5 text-sm text-foreground">
                 Unfinished {getDifficultyLabel(savedActiveSession.difficulty)}{" "}
                 session · Question{" "}
                 {Math.min(
@@ -692,7 +692,7 @@ export function PracticeWorkspace() {
 
           {/* Answer Options (vertical column beside grid on desktop, 5-across on mobile) */}
           <div className="w-full sm:w-auto">
-            <p className="text-center text-xs font-medium uppercase tracking-wider text-muted sm:text-left">
+            <p className="text-center text-xs font-medium text-muted sm:text-left">
               Options
             </p>
 
@@ -781,7 +781,7 @@ export function PracticeWorkspace() {
                 >
                   {currentAnswerRecord.isCorrect ? (
                     <p className="font-medium">
-                      Correct — the missing symbol at{" "}
+                      Correct: the missing symbol at{" "}
                       <span className="font-mono font-semibold">
                         {formatCellCoordinate(
                           currentPuzzle.target.row,
@@ -796,7 +796,7 @@ export function PracticeWorkspace() {
                     </p>
                   ) : (
                     <p className="font-medium">
-                      Incorrect — the correct answer at{" "}
+                      Incorrect: the correct answer at{" "}
                       <span className="font-mono font-semibold">
                         {formatCellCoordinate(
                           currentPuzzle.target.row,
@@ -833,7 +833,7 @@ export function PracticeWorkspace() {
               {currentPuzzle.analysis.steps &&
                 currentPuzzle.analysis.steps.length > 0 && (
                   <div className="rounded-lg border border-border bg-background p-4 text-sm">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    <p className="text-xs font-semibold text-foreground">
                       Solution Path
                     </p>
                     <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-foreground">

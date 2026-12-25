@@ -104,7 +104,7 @@ export function SequenceStrip({
               <span className="font-mono text-2xl font-bold text-danger sm:text-3xl">
                 ?
               </span>
-              <span className="mt-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-danger/80">
+              <span className="mt-0.5 font-mono text-[11px] font-medium text-danger/85">
                 {label}
               </span>
             </div>
@@ -112,7 +112,7 @@ export function SequenceStrip({
         </div>
 
         {/* Connector Divider */}
-        <div className="flex items-center justify-center gap-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted">
+        <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] font-medium text-muted">
           <span>{label} Options</span>
         </div>
 

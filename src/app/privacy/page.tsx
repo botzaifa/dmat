@@ -31,10 +31,7 @@ export default function PrivacyPolicyPage() {
       </nav>
 
       <header className="mt-4 border-b border-border pb-8">
-        <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Legal &amp; Privacy
-        </p>
-        <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-muted">

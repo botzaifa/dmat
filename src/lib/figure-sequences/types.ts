@@ -142,7 +142,7 @@ export function isCompleteFigurePair(
 
 export function formatFigurePairDisplay(val: string | null | undefined): string {
   const { image1, image2 } = parseFigurePairAnswer(val);
-  const s1 = image1 ? `Img 1: Matrix ${image1}` : "Img 1: —";
-  const s2 = image2 ? `Img 2: Matrix ${image2}` : "Img 2: —";
+  const s1 = image1 ? `Img 1: Matrix ${image1}` : "Img 1: -";
+  const s2 = image2 ? `Img 2: Matrix ${image2}` : "Img 2: -";
   return `${s1} · ${s2}`;
 }

@@ -1,82 +1,112 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { PLATFORM_MODULES } from "@/lib/platform/modules";
 
+interface LandingItem {
+  id: string;
+  title: string;
+  meta: string;
+  description: string;
+  href: string | null;
+  actionLabel?: string;
+}
+
+const LANDING_ITEMS: readonly LandingItem[] = [
+  ...PLATFORM_MODULES.map((mod) => ({
+    id: mod.id,
+    title: mod.title,
+    meta:
+      mod.status === "available"
+        ? mod.id === "latin-squares"
+          ? "5×5 grid · 20 questions"
+          : mod.id === "figure-sequences"
+          ? "4×4 matrices · 20 questions"
+          : "Integers 1–20 · 20 questions"
+        : "Planned",
+    description: mod.shortDescription,
+    href: mod.href,
+    actionLabel: mod.status === "available" ? "Practice" : undefined,
+  })),
+  {
+    id: "core-mock-exam",
+    title: "Core Mock Exam",
+    meta: "60 questions · 90 min",
+    description:
+      "Timed simulation combining all three Core sections on one 90-minute countdown with section-wise results.",
+    href: "/exam",
+    actionLabel: "Start Exam",
+  },
+];
+
 export function ModuleGrid() {
+  const [openInfoId, setOpenInfoId] = useState<string | null>(null);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {PLATFORM_MODULES.map((mod) => {
-        const isAvailable = mod.status === "available" && mod.href !== null;
-
-        if (isAvailable && mod.href) {
-          return (
-            <div
-              key={mod.id}
-              className="group flex flex-col justify-between rounded-xl border border-border-strong bg-surface p-6 transition-all duration-150 hover:border-accent"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-medium uppercase tracking-wider text-muted">
-                    {mod.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
-                    Available
-                  </span>
-                </div>
-
-                <h3 className="mt-3 text-lg font-semibold tracking-tight text-foreground">
-                  {mod.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  {mod.shortDescription}
-                </p>
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-                <span className="text-xs font-medium text-muted">
-                  {mod.sessionLengthLabel}
-                </span>
-                <Link
-                  href={mod.href}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                  <span>Start Practice</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
-          );
-        }
+    <div className="divide-y divide-border rounded-xl border border-border-strong bg-surface">
+      {LANDING_ITEMS.map((item) => {
+        const isOpen = openInfoId === item.id;
+        const isAvailable = item.href !== null;
 
         return (
-          <div
-            key={mod.id}
-            className="flex flex-col justify-between rounded-xl border border-border bg-surface/60 p-6"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-medium uppercase tracking-wider text-muted">
-                  {mod.category}
-                </span>
-                <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-muted">
-                  Upcoming
-                </span>
+          <div key={item.id} className="px-5 py-4 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <h3
+                  className={`text-sm font-semibold sm:text-base ${
+                    isAvailable ? "text-foreground" : "text-muted"
+                  }`}
+                >
+                  {item.title}
+                </h3>
+
+                <button
+                  type="button"
+                  onClick={() => setOpenInfoId(isOpen ? null : item.id)}
+                  aria-expanded={isOpen}
+                  aria-label={`About ${item.title}`}
+                  title={item.description}
+                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-serif text-[11px] font-semibold italic transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 ${
+                    isOpen
+                      ? "border-accent bg-accent text-white"
+                      : "border-border-strong bg-surface-muted text-muted hover:border-accent hover:text-accent"
+                  }`}
+                >
+                  i
+                </button>
               </div>
 
-              <h3 className="mt-3 text-lg font-semibold tracking-tight text-foreground/85">
-                {mod.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {mod.shortDescription}
-              </p>
+              <div className="flex items-center gap-4">
+                <span className="font-mono text-xs text-muted">
+                  {item.meta}
+                </span>
+
+                {item.href && item.actionLabel ? (
+                  <Link
+                    href={item.href}
+                    className={`inline-flex items-center gap-1 rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                      item.id === "core-mock-exam"
+                        ? "bg-foreground text-surface hover:opacity-90"
+                        : "bg-accent text-white hover:bg-accent-hover"
+                    }`}
+                  >
+                    <span>{item.actionLabel}</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ) : (
+                  <span className="text-xs font-medium text-muted/80">
+                    Soon
+                  </span>
+                )}
+              </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between border-t border-border/70 pt-4">
-              <span className="text-xs text-muted">{mod.questionFormat}</span>
-              <span className="text-xs font-medium text-muted/80">
-                In Roadmap
-              </span>
-            </div>
+            {isOpen && (
+              <p className="mt-2.5 border-t border-border/70 pt-2.5 text-xs leading-relaxed text-muted sm:text-sm animate-fade-in">
+                {item.description}
+              </p>
+            )}
           </div>
         );
       })}

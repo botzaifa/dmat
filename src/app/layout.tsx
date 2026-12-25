@@ -20,8 +20,8 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "dMAT Practice — Digital Master Test Preparation & Mock Exams",
-    template: "%s · dMAT Practice",
+    default: "dMAT Practice",
+    template: "%s | dMAT Practice",
   },
   description:
     "Free, distraction-free dMAT (Digital Master Test) preparation platform with programmatically generated Figure Sequences, Mathematical Equations, Latin Squares, timed drills, and a 90-minute Core Module mock examination.",
@@ -40,13 +40,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     locale: "en_US",
-    title: "dMAT Practice — Digital Master Test Preparation & Mock Exams",
+    title: "dMAT Practice",
     description:
-      "Practise dMAT Core Module sections—Figure Sequences, Mathematical Equations, and Latin Squares—untimed, timed, or in a 90-minute mock examination.",
+      "Practise dMAT Core Module sections (Figure Sequences, Mathematical Equations, and Latin Squares) untimed, timed, or in a 90-minute mock examination.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "dMAT Practice — Digital Master Test Preparation",
+    title: "dMAT Practice",
     description:
       "Programmatically generated dMAT practice questions and a 90-minute Core Module mock examination.",
   },

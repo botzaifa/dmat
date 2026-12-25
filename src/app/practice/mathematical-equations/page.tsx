@@ -9,9 +9,9 @@ import {
 } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "dMAT Mathematical Equations Practice Questions",
+  title: "Mathematical Equations",
   description:
-    "Practice dMAT Mathematical Equations with programmatically generated systems of equations, substitution, elimination, and step-by-step verified solutions across Easy, Medium, and Hard levels.",
+    "Practice dMAT Mathematical Equations with programmatically generated systems of equations for integers A to D (1–20) with verified solutions across Easy, Medium, and Hard levels.",
   path: "/practice/mathematical-equations",
   keywords: [
     "dMAT Mathematical Equations practice",
@@ -57,10 +57,9 @@ export default function MathematicalEquationsPracticePage() {
         </h2>
         <p className="mt-2 leading-relaxed">
           Mathematical Equations test quantitative deduction using systems of
-          equations with shared unknown variables. Every generated problem is
-          independently verified to guarantee one unique solution and includes
-          step-by-step derivations covering substitution, elimination, cyclic
-          sums, structural linear combinations, and coupled operations. Practise
+          equations with unknown uppercase letters (A–D) representing whole
+          numbers from 1 to 20. Every generated system is verified to guarantee
+          one unique solution and includes step-by-step derivations. Practise
           with custom timers or take the full{" "}
           <Link href="/exam" className="font-medium text-accent hover:underline">
             90-minute Core Module Mock Examination
