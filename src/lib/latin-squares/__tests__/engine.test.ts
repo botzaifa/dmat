@@ -14,6 +14,7 @@ import {
   GRID_SIZE,
   QUESTIONS_PER_SESSION,
   SYMBOLS,
+  formatCellCoordinate,
   type Difficulty,
 } from "../types";
 
@@ -102,6 +103,17 @@ for (const difficulty of ["easy", "medium", "hard"] as Difficulty[]) {
         matchesDifficulty(flatClues, targetIdx, puzzle.analysis, difficulty),
         true,
         `Puzzle ${puzzle.signature} did not strictly match ${difficulty}: ${JSON.stringify(puzzle.analysis)}`
+      );
+
+      assert.ok(
+        puzzle.analysis.steps.length >= 1,
+        `Puzzle ${puzzle.signature} missing deduction steps`
+      );
+      const targetCoord = formatCellCoordinate(puzzle.target.row, puzzle.target.col);
+      const finalStep = puzzle.analysis.steps[puzzle.analysis.steps.length - 1];
+      assert.ok(
+        finalStep.includes(targetCoord) && finalStep.includes(puzzle.answer),
+        `Final step "${finalStep}" should mention target coordinate ${targetCoord} and answer ${puzzle.answer}`
       );
 
       totalClues += puzzle.analysis.clueCount;

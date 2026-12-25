@@ -1,16 +1,4 @@
-import {
-  add,
-  c,
-  div,
-  formatEquation,
-  formatExpr,
-  linearExpr,
-  mul,
-  pow2,
-  sub,
-  term,
-  v,
-} from "./expr";
+import { add, c, div, formatEquation, mul, sub, v } from "./expr";
 import type {
   Difficulty,
   MathEquation,
@@ -39,12 +27,7 @@ export interface MathRuleTemplate {
   build: (difficulty: Difficulty) => GeneratedMathRuleOutput;
 }
 
-const VAR_SETS: readonly (readonly [string, string, string])[] = [
-  ["x", "y", "z"],
-  ["a", "b", "c"],
-  ["p", "q", "r"],
-  ["m", "n", "k"],
-];
+const DOMAIN_NOTE = "Each letter represents an integer from 1 to 20.";
 
 function pick<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -54,956 +37,901 @@ function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function pickVars(count: 2 | 3): string[] {
-  const triple = pick(VAR_SETS);
-  return count === 2 ? [triple[0], triple[1]] : [triple[0], triple[1], triple[2]];
+function shuffleCopy<T>(items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
-// ---------------------------------------------------------------------------
-// 1. EASY: TWO-STEP SUBSTITUTION
-// ---------------------------------------------------------------------------
-const twoStepSubstitutionRule: MathRuleTemplate = {
-  family: "two-step-substitution",
+function clampedDistractors(values: readonly number[], correct: number): number[] {
+  return values.filter(
+    (n) => Number.isInteger(n) && n >= 1 && n <= 20 && n !== correct
+  );
+}
+
+// ===========================================================================
+// EASY (Low): 2 variables (A, B in 1..20), 2 equations
+// Matches PDF pp. 17–18 Examples & Exercises 1–2
+// ===========================================================================
+
+const easyRepeatedSumProductRule: MathRuleTemplate = {
+  family: "easy-repeated-sum-product",
   category: "substitution",
   difficulties: ["easy"],
   build() {
-    const [x, y] = pickVars(2);
-    const xVal = randInt(3, 12);
-    const yVal = randInt(3, 14);
-    const k1 = pick([2, 3, 4]);
-    const offset = randInt(2, 9);
-    const addOffset = Math.random() < 0.5;
-    const rhs1 = addOffset ? k1 * xVal + offset : k1 * xVal - offset;
+    const [anchor, target] = shuffleCopy(["A", "B"] as const);
+    const k = pick([2, 3] as const);
+    const anchorVal = randInt(2, Math.floor(19 / k));
+    const targetVal = randInt(2, Math.min(20, Math.floor(80 / anchorVal)));
+
+    const repeatedLhs =
+      k === 2
+        ? add(v(anchor), v(anchor))
+        : add(add(v(anchor), v(anchor)), v(anchor));
     const eq1: MathEquation = {
-      lhs: addOffset ? add(term(k1, x), c(offset)) : sub(term(k1, x), c(offset)),
-      rhs: c(rhs1),
+      lhs: repeatedLhs,
+      rhs: c(k * anchorVal),
     };
 
-    const k2 = pick([1, 2, 3]);
-    const useSub = Math.random() < 0.45 && k2 * xVal > yVal;
-    const rhs2 = useSub ? k2 * xVal - yVal : k2 * xVal + yVal;
-    const eq2: MathEquation = {
-      lhs: useSub ? sub(term(k2, x), v(y)) : add(term(k2, x), v(y)),
-      rhs: c(rhs2),
-    };
+    const useProduct = Math.random() < 0.6;
+    const eq2: MathEquation = useProduct
+      ? {
+          lhs: mul(v("A"), v("B")),
+          rhs: c(anchorVal * targetVal),
+        }
+      : {
+          lhs:
+            anchorVal > targetVal
+              ? sub(mul(c(2), v(anchor)), v(target))
+              : add(v(anchor), v(target)),
+          rhs: c(
+            anchorVal > targetVal
+              ? 2 * anchorVal - targetVal
+              : anchorVal + targetVal
+          ),
+        };
 
-    const askDiff = Math.random() < 0.35 && xVal !== yVal;
-    const targetExpr = askDiff ? add(v(x), v(y)) : v(y);
-    const correctValue = askDiff ? xVal + yVal : yVal;
-
-    const k1xVal = k1 * xVal;
-    const k2xVal = k2 * xVal;
+    const sumText = k === 2 ? `${anchor} + ${anchor}` : `${anchor} + ${anchor} + ${anchor}`;
     const steps = [
-      `From the first equation (${formatEquation(eq1)}), ${
-        addOffset
-          ? `subtract ${offset} from ${rhs1}`
-          : `add ${offset} to ${rhs1}`
-      } to get ${formatExpr(term(k1, x))} = ${k1xVal}, so ${x} = ${xVal}.`,
-      `Substitute ${x} = ${xVal} into ${formatEquation(eq2)}: ${k2xVal} ${
-        useSub ? "−" : "+"
-      } ${y} = ${rhs2}, which gives ${y} = ${yVal}.`,
-      ...(askDiff
-        ? [`Therefore, ${x} + ${y} = ${xVal} + ${yVal} = ${correctValue}.`]
-        : []),
-    ];
-
-    const distractors = [
-      xVal,
-      yVal + offset,
-      yVal - 2,
-      k2xVal + rhs2,
-      askDiff ? Math.abs(xVal - yVal) : xVal + yVal,
-      yVal + 2,
+      `From equation (1), ${sumText} = ${k * anchorVal}, which means ${k} × ${anchor} = ${k * anchorVal}, so ${anchor} = ${anchorVal}.`,
+      useProduct
+        ? `Substitute ${anchor} = ${anchorVal} into equation (2): ${anchorVal} × ${target} = ${anchorVal * targetVal}, so ${target} = ${targetVal}.`
+        : anchorVal > targetVal
+        ? `Substitute ${anchor} = ${anchorVal} into equation (2): 2 × ${anchorVal} − ${target} = ${2 * anchorVal - targetVal}, so ${target} = ${targetVal}.`
+        : `Substitute ${anchor} = ${anchorVal} into equation (2): ${anchorVal} + ${target} = ${anchorVal + targetVal}, so ${target} = ${targetVal}.`,
     ];
 
     return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y],
+      ruleFamily: "easy-repeated-sum-product",
+      category: "substitution",
+      variables: ["A", "B"],
       equations: [eq1, eq2],
-      targetExpr,
-      assignment: { [x]: xVal, [y]: yVal },
-      correctValue,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 2. EASY: SUM & DIFFERENCE
-// ---------------------------------------------------------------------------
-const sumAndDifferenceRule: MathRuleTemplate = {
-  family: "sum-and-difference",
-  category: "arithmetic_relationships",
-  difficulties: ["easy"],
-  build() {
-    const [x, y] = pickVars(2);
-    const yVal = randInt(3, 14);
-    const diff = randInt(2, 12);
-    const xVal = yVal + diff;
-    const sum = xVal + yVal;
-
-    const eq1: MathEquation = { lhs: add(v(x), v(y)), rhs: c(sum) };
-    const eq2: MathEquation = { lhs: sub(v(x), v(y)), rhs: c(diff) };
-
-    const variant = pick(["x", "y", "prod", "2y"] as const);
-    let targetExpr: MathExpr = v(x);
-    let correctValue = xVal;
-    let finalStep = "";
-
-    if (variant === "x") {
-      targetExpr = v(x);
-      correctValue = xVal;
-      finalStep = `Adding both equations gives 2${x} = ${sum} + ${diff} = ${
-        sum + diff
-      }, so ${x} = ${xVal}.`;
-    } else if (variant === "y") {
-      targetExpr = v(y);
-      correctValue = yVal;
-      finalStep = `Subtracting the second equation from the first gives 2${y} = ${sum} − ${diff} = ${
-        sum - diff
-      }, so ${y} = ${yVal}.`;
-    } else if (variant === "2y") {
-      targetExpr = term(2, y);
-      correctValue = 2 * yVal;
-      finalStep = `Subtracting the second equation from the first directly gives 2${y} = ${sum} − ${diff} = ${
-        2 * yVal
-      }.`;
-    } else {
-      targetExpr = mul(v(x), v(y));
-      correctValue = xVal * yVal;
-      finalStep = `Thus ${x} = ${xVal} and ${y} = ${yVal}, so ${x} × ${y} = ${correctValue}.`;
-    }
-
-    const steps =
-      variant === "x" || variant === "y" || variant === "2y"
-        ? [finalStep]
-        : [
-            `Add the two equations: 2${x} = ${sum + diff}, so ${x} = ${xVal}.`,
-            `Substitute ${x} = ${xVal} into ${formatEquation(eq1)}: ${y} = ${sum} − ${xVal} = ${yVal}.`,
-            finalStep,
-          ];
-
-    const distractors = [
-      xVal,
-      yVal,
-      sum + diff,
-      Math.floor(sum / 2),
-      variant === "prod" ? xVal * (yVal + 1) : xVal + diff,
-      variant === "2y" ? yVal : 2 * yVal,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y],
-      equations: [eq1, eq2],
-      targetExpr,
-      assignment: { [x]: xVal, [y]: yVal },
-      correctValue,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 3. EASY: PROPORTIONAL / RATIO PAIR (× and ÷)
-// ---------------------------------------------------------------------------
-const proportionalRatioRule: MathRuleTemplate = {
-  family: "proportional-ratio",
-  category: "variable_relationships",
-  difficulties: ["easy"],
-  build() {
-    const [x, y] = pickVars(2);
-    const ratio = pick([2, 3, 4, 5]);
-    const yVal = randInt(3, 11);
-    const xVal = ratio * yVal;
-
-    const useDiv = Math.random() < 0.5;
-    const eq1: MathEquation = useDiv
-      ? { lhs: div(v(x), v(y)), rhs: c(ratio) }
-      : { lhs: v(x), rhs: term(ratio, y) };
-
-    const useSum = Math.random() < 0.55;
-    const rhs2 = useSum ? xVal + yVal : xVal - yVal;
-    const eq2: MathEquation = {
-      lhs: useSum ? add(v(x), v(y)) : sub(v(x), v(y)),
-      rhs: c(rhs2),
-    };
-
-    const askX = Math.random() < 0.5;
-    const targetExpr = askX ? v(x) : useSum ? sub(v(x), v(y)) : add(v(x), v(y));
-    const correctValue = askX ? xVal : useSum ? xVal - yVal : xVal + yVal;
-
-    const combinedCoef = useSum ? ratio + 1 : ratio - 1;
-    const steps = [
-      `From ${formatEquation(eq1)}, we have ${x} = ${ratio}${y}.`,
-      `Substitute into ${formatEquation(eq2)}: ${ratio}${y} ${
-        useSum ? "+" : "−"
-      } ${y} = ${rhs2}, so ${combinedCoef}${y} = ${rhs2} and ${y} = ${yVal}.`,
-      `Then ${x} = ${ratio} × ${yVal} = ${xVal}${
-        askX
-          ? "."
-          : `, so ${formatExpr(targetExpr)} = ${correctValue}.`
-      }`,
-    ];
-
-    const distractors = [
-      yVal,
-      xVal,
-      Math.floor(rhs2 / ratio),
-      xVal + yVal,
-      xVal - yVal,
-      correctValue + ratio,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y],
-      equations: [eq1, eq2],
-      targetExpr,
-      assignment: { [x]: xVal, [y]: yVal },
-      correctValue,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 4. EASY: SIMPLE ELIMINATION
-// ---------------------------------------------------------------------------
-const simpleEliminationRule: MathRuleTemplate = {
-  family: "simple-elimination",
-  category: "elimination",
-  difficulties: ["easy"],
-  build() {
-    const [x, y] = pickVars(2);
-    const xVal = randInt(3, 12);
-    const yVal = randInt(2, 11);
-    const c1 = pick([2, 3, 4]);
-    const c2 = 1;
-    const rhs1 = c1 * xVal + yVal;
-    const rhs2 = c2 * xVal + yVal;
-
-    const eq1: MathEquation = {
-      lhs: linearExpr([
-        { coef: c1, name: x },
-        { coef: 1, name: y },
-      ]),
-      rhs: c(rhs1),
-    };
-    const eq2: MathEquation = {
-      lhs: linearExpr([
-        { coef: c2, name: x },
-        { coef: 1, name: y },
-      ]),
-      rhs: c(rhs2),
-    };
-
-    const targetExpr = pick([v(y), add(v(x), v(y)), term(2, y)] as const);
-    const correctValue =
-      targetExpr.kind === "var"
-        ? yVal
-        : targetExpr.kind === "add"
-        ? xVal + yVal
-        : 2 * yVal;
-
-    const diffCoef = c1 - c2;
-    const diffRhs = rhs1 - rhs2;
-    const steps = [
-      `Subtract ${formatEquation(eq2)} from ${formatEquation(eq1)} to eliminate ${y}: ${
-        diffCoef === 1 ? x : `${diffCoef}${x}`
-      } = ${diffRhs}, giving ${x} = ${xVal}.`,
-      `Substitute ${x} = ${xVal} into ${formatEquation(eq2)}: ${y} = ${rhs2} − ${xVal} = ${yVal}.`,
-      ...(targetExpr.kind !== "var"
-        ? [`Evaluate ${formatExpr(targetExpr)} = ${correctValue}.`]
-        : []),
-    ];
-
-    const distractors = [
-      xVal,
-      yVal,
-      diffRhs,
-      xVal + yVal,
-      Math.abs(xVal - yVal),
-      correctValue + 2,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y],
-      equations: [eq1, eq2],
-      targetExpr,
-      assignment: { [x]: xVal, [y]: yVal },
-      correctValue,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 5. MEDIUM: WEIGHTED 2x2 ELIMINATION
-// ---------------------------------------------------------------------------
-const weightedEliminationRule: MathRuleTemplate = {
-  family: "weighted-elimination-2x2",
-  category: "elimination",
-  difficulties: ["medium"],
-  build() {
-    const [x, y] = pickVars(2);
-    const xVal = randInt(2, 11);
-    const yVal = randInt(2, 11);
-
-    const a1 = pick([2, 3, 4]);
-    const b1 = pick([2, 3, -2]);
-    let a2 = pick([2, 3, 5]);
-    let b2 = pick([2, 3, 4, -3]);
-    while (a1 * b2 - a2 * b1 === 0 || (a1 === a2 && b1 === b2)) {
-      a2 = pick([2, 3, 4, 5]);
-      b2 = pick([2, 3, 4, -3]);
-    }
-
-    const rhs1 = a1 * xVal + b1 * yVal;
-    const rhs2 = a2 * xVal + b2 * yVal;
-
-    const eq1: MathEquation = {
-      lhs: linearExpr([
-        { coef: a1, name: x },
-        { coef: b1, name: y },
-      ]),
-      rhs: c(rhs1),
-    };
-    const eq2: MathEquation = {
-      lhs: linearExpr([
-        { coef: a2, name: x },
-        { coef: b2, name: y },
-      ]),
-      rhs: c(rhs2),
-    };
-
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: add(v(x), v(y)), val: xVal + yVal },
-      { expr: sub(term(2, x), v(y)), val: 2 * xVal - yVal },
-      { expr: mul(v(x), v(y)), val: xVal * yVal },
-      { expr: sub(term(3, y), v(x)), val: 3 * yVal - xVal },
-    ];
-    const chosen = pick(targets);
-
-    const steps = [
-      `Multiply the first equation by ${Math.abs(a2)} and the second by ${Math.abs(
-        a1
-      )} to match the ${x} coefficients (${a1 * a2}${x}).`,
-      `Eliminating ${x} yields ${y} = ${yVal}; substituting back gives ${x} = ${xVal}.`,
-      `Compute ${formatExpr(chosen.expr)} = ${chosen.val}.`,
-    ];
-
-    const distractors = [
-      xVal,
-      yVal,
-      xVal + yVal,
-      xVal - yVal,
-      2 * xVal + yVal,
-      chosen.val + 3,
-      chosen.val - 2,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y],
-      equations: [eq1, eq2],
-      targetExpr: chosen.expr,
-      assignment: { [x]: xVal, [y]: yVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 6. MEDIUM: THREE-VARIABLE SUBSTITUTION CHAIN
-// ---------------------------------------------------------------------------
-const threeVariableChainRule: MathRuleTemplate = {
-  family: "three-variable-chain",
-  category: "multi_step_deduction",
-  difficulties: ["medium"],
-  build() {
-    const [a, b, z] = pickVars(3);
-    const zVal = randInt(2, 9);
-    const mult = pick([2, 3]);
-    const bVal = mult * zVal;
-    const aVal = zVal + randInt(3, 10);
-
-    const eq1: MathEquation = {
-      lhs: add(v(a), v(b)),
-      rhs: c(aVal + bVal),
-    };
-    const eq2: MathEquation =
-      Math.random() < 0.5
-        ? { lhs: v(b), rhs: term(mult, z) }
-        : { lhs: div(v(b), v(z)), rhs: c(mult) };
-    const eq3: MathEquation = {
-      lhs: sub(v(a), v(z)),
-      rhs: c(aVal - zVal),
-    };
-
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: add(add(v(a), v(b)), v(z)), val: aVal + bVal + zVal },
-      { expr: sub(v(b), v(a)), val: bVal - aVal },
-      { expr: add(term(2, a), v(z)), val: 2 * aVal + zVal },
-    ];
-    const chosen = pick(targets);
-
-    const steps = [
-      `From ${formatEquation(eq2)}, substitute ${b} = ${mult}${z} into ${formatEquation(
-        eq1
-      )} to get ${a} + ${mult}${z} = ${aVal + bVal}.`,
-      `Subtract ${formatEquation(eq3)} (${a} − ${z} = ${aVal - zVal}) to obtain ${
-        mult + 1
-      }${z} = ${aVal + bVal - (aVal - zVal)}, so ${z} = ${zVal}.`,
-      `Hence ${b} = ${bVal} and ${a} = ${aVal}, giving ${formatExpr(chosen.expr)} = ${
-        chosen.val
-      }.`,
-    ];
-
-    const distractors = [
-      aVal,
-      bVal,
-      zVal,
-      aVal + bVal,
-      chosen.val + zVal,
-      chosen.val - 2,
-      aVal + bVal - zVal,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [a, b, z],
-      equations: [eq1, eq2, eq3],
-      targetExpr: chosen.expr,
-      assignment: { [a]: aVal, [b]: bVal, [z]: zVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 7. MEDIUM: PAIRWISE CYCLIC SUMS
-// ---------------------------------------------------------------------------
-const pairwiseCyclicSumsRule: MathRuleTemplate = {
-  family: "pairwise-cyclic-sums",
-  category: "system_of_equations",
-  difficulties: ["medium"],
-  build() {
-    const [x, y, z] = pickVars(3);
-    const xVal = randInt(3, 13);
-    let yVal = randInt(4, 14);
-    let zVal = randInt(5, 16);
-    while (yVal === xVal) yVal++;
-    while (zVal === xVal || zVal === yVal) zVal++;
-
-    const s1 = xVal + yVal;
-    const s2 = yVal + zVal;
-    const s3 = xVal + zVal;
-
-    const eq1: MathEquation = { lhs: add(v(x), v(y)), rhs: c(s1) };
-    const eq2: MathEquation = { lhs: add(v(y), v(z)), rhs: c(s2) };
-    const eq3: MathEquation = { lhs: add(v(x), v(z)), rhs: c(s3) };
-
-    const total = xVal + yVal + zVal;
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: add(add(v(x), v(y)), v(z)), val: total },
-      { expr: sub(v(z), v(x)), val: zVal - xVal },
-      { expr: add(term(2, y), v(x)), val: 2 * yVal + xVal },
-      { expr: mul(v(x), v(z)), val: xVal * zVal },
-    ];
-    const chosen = pick(targets);
-
-    const steps = [
-      `Add all three equations: 2(${x} + ${y} + ${z}) = ${s1} + ${s2} + ${s3} = ${
-        2 * total
-      }, so ${x} + ${y} + ${z} = ${total}.`,
-      `Subtracting each pair equation gives ${x} = ${total} − ${s2} = ${xVal}, ${y} = ${total} − ${s3} = ${yVal}, and ${z} = ${total} − ${s1} = ${zVal}.`,
-      `Therefore, ${formatExpr(chosen.expr)} = ${chosen.val}.`,
-    ];
-
-    const distractors = [
-      2 * total,
-      total,
-      xVal + yVal,
-      zVal,
-      xVal - zVal,
-      chosen.val + 2,
-      chosen.val - 3,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y, z],
-      equations: [eq1, eq2, eq3],
-      targetExpr: chosen.expr,
-      assignment: { [x]: xVal, [y]: yVal, [z]: zVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 8. MEDIUM: LINEAR COMBINATION SHORTCUT (STRUCTURAL RELATIONSHIP)
-// ---------------------------------------------------------------------------
-const linearCombinationRule: MathRuleTemplate = {
-  family: "linear-combination-shortcut",
-  category: "variable_relationships",
-  difficulties: ["medium"],
-  build() {
-    const [x, y, z] = pickVars(3);
-    const xVal = randInt(3, 12);
-    const yVal = randInt(3, 12);
-    const zVal = randInt(2, 9);
-
-    const useUnderdetermined3 = Math.random() < 0.45;
-    if (useUnderdetermined3) {
-      // x + 2y + z = r1 and 2x + y - z = r2 -> sum is 3(x + y) -> find x + y or 2(x + y)
-      const r1 = xVal + 2 * yVal + zVal;
-      const r2 = 2 * xVal + yVal - zVal;
-      const eq1: MathEquation = {
-        lhs: linearExpr([
-          { coef: 1, name: x },
-          { coef: 2, name: y },
-          { coef: 1, name: z },
-        ]),
-        rhs: c(r1),
-      };
-      const eq2: MathEquation = {
-        lhs: linearExpr([
-          { coef: 2, name: x },
-          { coef: 1, name: y },
-          { coef: -1, name: z },
-        ]),
-        rhs: c(r2),
-      };
-      const mult = pick([1, 2]);
-      const targetExpr =
-        mult === 1 ? add(v(x), v(y)) : add(term(2, x), term(2, y));
-      const correctValue = mult * (xVal + yVal);
-      const sumRhs = r1 + r2;
-
-      const steps = [
-        `Add both equations directly to eliminate ${z}: 3${x} + 3${y} = ${r1} + ${r2} = ${sumRhs}.`,
-        `Divide by 3: ${x} + ${y} = ${xVal + yVal}.`,
-        ...(mult === 2
-          ? [`Multiply by 2: 2${x} + 2${y} = ${correctValue}.`]
-          : []),
-      ];
-
-      const distractors = [
-        sumRhs,
-        xVal + yVal,
-        Math.abs(r1 - r2),
-        correctValue + 3,
-        correctValue - 2,
-        2 * (xVal + yVal),
-      ];
-
-      return {
-        ruleFamily: this.family,
-        category: this.category,
-        variables: [x, y, z],
-        equations: [eq1, eq2],
-        targetExpr,
-        assignment: { [x]: xVal, [y]: yVal, [z]: zVal },
-        correctValue,
-        distractors,
-        domainNote: null,
-        positiveIntegersOnly: false,
-        steps,
-      };
-    }
-
-    // Symmetric coefficients: a*x + b*y = r1, b*x + a*y = r2 -> find x + y or 3(x + y)
-    const a = pick([2, 3, 4]);
-    const b = pick([5, 6, 7].filter((n) => n !== a));
-    const r1 = a * xVal + b * yVal;
-    const r2 = b * xVal + a * yVal;
-    const eq1: MathEquation = {
-      lhs: linearExpr([
-        { coef: a, name: x },
-        { coef: b, name: y },
-      ]),
-      rhs: c(r1),
-    };
-    const eq2: MathEquation = {
-      lhs: linearExpr([
-        { coef: b, name: x },
-        { coef: a, name: y },
-      ]),
-      rhs: c(r2),
-    };
-
-    const askScaled = Math.random() < 0.45;
-    const scale = askScaled ? pick([2, 3]) : 1;
-    const targetExpr =
-      scale === 1 ? add(v(x), v(y)) : add(term(scale, x), term(scale, y));
-    const correctValue = scale * (xVal + yVal);
-    const totalCoef = a + b;
-
-    const steps = [
-      `Add both equations: ${totalCoef}${x} + ${totalCoef}${y} = ${r1 + r2}.`,
-      `Divide by ${totalCoef}: ${x} + ${y} = ${xVal + yVal}.`,
-      ...(scale > 1
-        ? [`Multiply by ${scale}: ${formatExpr(targetExpr)} = ${correctValue}.`]
-        : []),
-    ];
-
-    const distractors = [
-      xVal + yVal,
-      r1 + r2,
-      Math.abs(xVal - yVal),
-      correctValue + scale,
-      correctValue - 2,
-      2 * (xVal + yVal),
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y],
-      equations: [eq1, eq2],
-      targetExpr,
-      assignment: { [x]: xVal, [y]: yVal },
-      correctValue,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 9. HARD: FULL 3x3 LINEAR SYSTEM WITH MIXED COEFFICIENTS
-// ---------------------------------------------------------------------------
-const threeVarSystemRule: MathRuleTemplate = {
-  family: "three-var-system",
-  category: "system_of_equations",
-  difficulties: ["hard"],
-  build() {
-    const [x, y, z] = pickVars(3);
-    const xVal = randInt(2, 9);
-    const yVal = randInt(-4, 9);
-    const zVal = randInt(2, 9);
-
-    // Invertible 3x3 template families with determinant != 0
-    const templates = [
-      [
-        [2, 1, -1],
-        [1, 2, 1],
-        [3, -1, 2],
-      ],
-      [
-        [1, 2, -1],
-        [2, -1, 3],
-        [3, 1, 1],
-      ],
-      [
-        [2, -1, 1],
-        [1, 3, -2],
-        [3, 1, 2],
-      ],
-    ] as const;
-
-    const coeffs = pick(templates);
-    const equations: MathEquation[] = coeffs.map(([a, b, k]) => ({
-      lhs: linearExpr([
-        { coef: a, name: x },
-        { coef: b, name: y },
-        { coef: k, name: z },
-      ]),
-      rhs: c(a * xVal + b * yVal + k * zVal),
-    }));
-
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: sub(mul(v(x), v(z)), v(y)), val: xVal * zVal - yVal },
-      { expr: add(sub(term(2, x), v(y)), term(3, z)), val: 2 * xVal - yVal + 3 * zVal },
-      { expr: mul(add(v(x), v(y)), v(z)), val: (xVal + yVal) * zVal },
-    ];
-    const chosen = pick(targets);
-
-    const steps = [
-      `Eliminate ${z} between pairs of equations (${formatEquation(
-        equations[0]
-      )}, ${formatEquation(equations[1])}, ${formatEquation(
-        equations[2]
-      )}) to reduce to a 2-variable system in ${x} and ${y}.`,
-      `Solving the reduced system gives ${x} = ${xVal} and ${y} = ${yVal}; substituting back gives ${z} = ${zVal}.`,
-      `Evaluate ${formatExpr(chosen.expr)} = ${chosen.val}.`,
-    ];
-
-    const distractors = [
-      xVal + yVal + zVal,
-      xVal * zVal + yVal,
-      chosen.val + 2,
-      chosen.val - 3,
-      2 * xVal + yVal + zVal,
-      -chosen.val === chosen.val ? chosen.val + 5 : -chosen.val,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y, z],
-      equations,
-      targetExpr: chosen.expr,
-      assignment: { [x]: xVal, [y]: yVal, [z]: zVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 10. HARD: DIFFERENCE OF SQUARES / FACTORED COUPLED SYSTEM
-// ---------------------------------------------------------------------------
-const factoredCoupledRule: MathRuleTemplate = {
-  family: "difference-of-squares-coupled",
-  category: "multi_operation",
-  difficulties: ["hard"],
-  build() {
-    const [x, y, z] = pickVars(3);
-    const yVal = randInt(2, 8);
-    const diff = randInt(2, 7);
-    const xVal = yVal + diff;
-    const sum = xVal + yVal;
-    const product = sum * diff; // (x + y)(x - y)
-    const zVal = randInt(3, 10);
-    const k = pick([2, 3]);
-    const rhs3 = k * yVal + zVal;
-
-    const useSqDiff = Math.random() < 0.5;
-    const eq1: MathEquation = useSqDiff
-      ? { lhs: sub(pow2(v(x)), pow2(v(y))), rhs: c(product) }
-      : { lhs: mul(add(v(x), v(y)), sub(v(x), v(y))), rhs: c(product) };
-    const eq2: MathEquation = { lhs: sub(v(x), v(y)), rhs: c(diff) };
-    const eq3: MathEquation = { lhs: add(term(k, y), v(z)), rhs: c(rhs3) };
-
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: add(v(x), v(z)), val: xVal + zVal },
-      { expr: sub(mul(v(x), v(z)), v(y)), val: xVal * zVal - yVal },
-      { expr: add(term(2, z), v(x)), val: 2 * zVal + xVal },
-    ];
-    const chosen = pick(targets);
-
-    const steps = [
-      `${
-        useSqDiff
-          ? `Factor ${x}² − ${y}² = (${x} + ${y})(${x} − ${y}) = ${product}.`
-          : `Use the product (${x} + ${y})(${x} − ${y}) = ${product}.`
-      } Since ${x} − ${y} = ${diff}, dividing gives ${x} + ${y} = ${product} ÷ ${diff} = ${sum}.`,
-      `Combining ${x} + ${y} = ${sum} and ${x} − ${y} = ${diff} yields ${x} = ${xVal} and ${y} = ${yVal}.`,
-      `From ${formatEquation(eq3)}, ${k}(${yVal}) + ${z} = ${rhs3}, so ${z} = ${zVal}, giving ${formatExpr(
-        chosen.expr
-      )} = ${chosen.val}.`,
-    ];
-
-    const distractors = [
-      sum,
-      xVal + yVal + zVal,
-      xVal * zVal + yVal,
-      chosen.val + diff,
-      chosen.val - 2,
-      yVal + zVal,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y, z],
-      equations: [eq1, eq2, eq3],
-      targetExpr: chosen.expr,
-      assignment: { [x]: xVal, [y]: yVal, [z]: zVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
-      steps,
-    };
-  },
-};
-
-// ---------------------------------------------------------------------------
-// 11. HARD: POSITIVE PRODUCT & RATIO SYSTEM
-// ---------------------------------------------------------------------------
-const positiveProductRatioRule: MathRuleTemplate = {
-  family: "positive-product-ratio",
-  category: "multi_operation",
-  difficulties: ["hard"],
-  build() {
-    const [x, y, z] = pickVars(3);
-    const ratio = pick([2, 3, 4]);
-    const yVal = randInt(2, 7);
-    const xVal = ratio * yVal;
-    const zVal = randInt(3, 12);
-
-    const eq1: MathEquation = { lhs: mul(v(x), v(y)), rhs: c(xVal * yVal) };
-    const eq2: MathEquation = { lhs: div(v(x), v(y)), rhs: c(ratio) };
-    const eq3: MathEquation = {
-      lhs: sub(term(2, z), v(y)),
-      rhs: c(2 * zVal - yVal),
-    };
-
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: add(v(x), v(z)), val: xVal + zVal },
-      { expr: sub(mul(v(y), v(z)), v(x)), val: yVal * zVal - xVal },
-      { expr: add(v(x), term(2, z)), val: xVal + 2 * zVal },
-    ];
-    const chosen = pick(targets);
-
-    const steps = [
-      `Multiply ${formatEquation(eq1)} and ${formatEquation(eq2)}: ${x}² = ${
-        xVal * yVal
-      } × ${ratio} = ${xVal * xVal}. Since variables are positive, ${x} = ${xVal}.`,
-      `Then ${y} = ${xVal} ÷ ${ratio} = ${yVal}.`,
-      `Substitute ${y} = ${yVal} into ${formatEquation(eq3)}: 2${z} = ${
-        2 * zVal
-      }, so ${z} = ${zVal}, and ${formatExpr(chosen.expr)} = ${chosen.val}.`,
-    ];
-
-    const distractors = [
-      yVal + zVal,
-      xVal + yVal,
-      chosen.val + ratio,
-      chosen.val - 2,
-      yVal * zVal + xVal,
-      xVal * zVal,
-    ];
-
-    return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y, z],
-      equations: [eq1, eq2, eq3],
-      targetExpr: chosen.expr,
-      assignment: { [x]: xVal, [y]: yVal, [z]: zVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: "Assume all variables are positive integers.",
+      targetExpr: v(target),
+      assignment: { [anchor]: anchorVal, [target]: targetVal },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [anchorVal, targetVal + 1, targetVal - 1, targetVal + 2, targetVal * 2],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
       positiveIntegersOnly: true,
       steps,
     };
   },
 };
 
-// ---------------------------------------------------------------------------
-// 12. HARD: GROUPED OPERATIONS & DIVISION SYSTEM
-// ---------------------------------------------------------------------------
-const groupedOperationsRule: MathRuleTemplate = {
-  family: "grouped-operations-system",
-  category: "multi_step_deduction",
-  difficulties: ["hard"],
+const easyQuotientDifferenceRule: MathRuleTemplate = {
+  family: "easy-quotient-difference",
+  category: "multi_operation",
+  difficulties: ["easy"],
   build() {
-    const [x, y, z] = pickVars(3);
-    const d1 = pick([2, 3, 4]);
-    const yVal = randInt(2, 8);
-    // Guarantee clean integer quotient by constructing x + 2y divisible by d1
-    const q1 = randInt(4, 11);
-    const xValClean = d1 * q1 - 2 * yVal;
-    const zVal = randInt(3, 10);
-    const d2 = pick([2, 3]);
+    // PDF Ex. 2 style: B ÷ d = A and B - A = diff (with randomized A/B order)
+    const [small, big] = shuffleCopy(["A", "B"] as const);
+    const d = pick([2, 3, 4] as const);
+    const smallVal = randInt(2, Math.floor(20 / d));
+    const bigVal = d * smallVal;
 
     const eq1: MathEquation = {
-      lhs: div(add(v(x), term(2, y)), c(d1)),
-      rhs: c(q1),
+      lhs: div(v(big), c(d)),
+      rhs: v(small),
     };
+
+    const useSum = Math.random() < 0.4;
+    const eq2: MathEquation = useSum
+      ? { lhs: add(v(big), v(small)), rhs: c(bigVal + smallVal) }
+      : { lhs: sub(v(big), v(small)), rhs: c(bigVal - smallVal) };
+
+    const askSmall = Math.random() < 0.5;
+    const targetVar = askSmall ? small : big;
+    const targetVal = askSmall ? smallVal : bigVal;
+
+    const steps = useSum
+      ? [
+          `From equation (1), ${big} ÷ ${d} = ${small}, so ${big} = ${d} × ${small}.`,
+          `Substitute into equation (2): ${d} × ${small} + ${small} = ${bigVal + smallVal}, so ${d + 1} × ${small} = ${bigVal + smallVal} and ${small} = ${smallVal}.`,
+          `Then ${big} = ${d} × ${smallVal} = ${bigVal}. Therefore, ${targetVar} = ${targetVal}.`,
+        ]
+      : [
+          `From equation (1), ${big} ÷ ${d} = ${small}, so ${big} = ${d} × ${small}.`,
+          `Substitute into equation (2): ${d} × ${small} − ${small} = ${bigVal - smallVal}, so ${d - 1} × ${small} = ${bigVal - smallVal} and ${small} = ${smallVal}.`,
+          `Then ${big} = ${d} × ${smallVal} = ${bigVal}. Therefore, ${targetVar} = ${targetVal}.`,
+        ];
+
+    return {
+      ruleFamily: "easy-quotient-difference",
+      category: "multi_operation",
+      variables: ["A", "B"],
+      equations: [eq1, eq2],
+      targetExpr: v(targetVar),
+      assignment: { [small]: smallVal, [big]: bigVal },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [
+          askSmall ? bigVal : smallVal,
+          targetVal + d,
+          targetVal - d,
+          targetVal + 1,
+          targetVal - 2,
+        ],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+const easyScalarSumDiffRule: MathRuleTemplate = {
+  family: "easy-scalar-sum-diff",
+  category: "variable_relationships",
+  difficulties: ["easy"],
+  build() {
+    const [small, big] = shuffleCopy(["A", "B"] as const);
+    const k = pick([2, 3, 4] as const);
+    const smallVal = randInt(2, Math.floor(20 / k));
+    const bigVal = k * smallVal;
+    const extraOffset = randInt(1, 5);
+    const addExtra = Math.random() < 0.5 && bigVal + extraOffset <= 20;
+
+    const eq1: MathEquation = addExtra
+      ? { lhs: add(mul(c(k), v(small)), c(extraOffset)), rhs: v(big) }
+      : { lhs: mul(c(k), v(small)), rhs: v(big) };
+    const actualBig = addExtra ? bigVal + extraOffset : bigVal;
+
     const eq2: MathEquation = {
-      lhs: sub(v(x), v(y)),
-      rhs: c(xValClean - yVal),
-    };
-    const eq3: MathEquation = {
-      lhs: mul(add(v(y), v(z)), c(d2)),
-      rhs: c((yVal + zVal) * d2),
+      lhs: add(v("A"), v("B")),
+      rhs: c(actualBig + smallVal),
     };
 
-    const targets: { expr: MathExpr; val: number }[] = [
-      { expr: sub(mul(v(x), v(z)), v(y)), val: xValClean * zVal - yVal },
-      { expr: add(term(2, x), term(3, z)), val: 2 * xValClean + 3 * zVal },
-      { expr: mul(add(v(x), v(z)), v(y)), val: (xValClean + zVal) * yVal },
-    ];
-    const chosen = pick(targets);
+    const askBig = Math.random() < 0.5;
+    const targetVar = askBig ? big : small;
+    const targetVal = askBig ? actualBig : smallVal;
 
-    const rhsSum = d1 * q1;
+    const steps = addExtra
+      ? [
+          `From equation (1), ${big} = ${k} × ${small} + ${extraOffset}.`,
+          `Substitute into equation (2): ${k} × ${small} + ${extraOffset} + ${small} = ${actualBig + smallVal}, so ${k + 1} × ${small} = ${actualBig + smallVal - extraOffset}, giving ${small} = ${smallVal}.`,
+          `Then ${big} = ${k} × ${smallVal} + ${extraOffset} = ${actualBig}. Therefore, ${targetVar} = ${targetVal}.`,
+        ]
+      : [
+          `From equation (1), ${big} = ${k} × ${small}.`,
+          `Substitute into equation (2): ${k} × ${small} + ${small} = ${actualBig + smallVal}, so ${k + 1} × ${small} = ${actualBig + smallVal}, giving ${small} = ${smallVal}.`,
+          `Then ${big} = ${k} × ${smallVal} = ${actualBig}. Therefore, ${targetVar} = ${targetVal}.`,
+        ];
+
+    return {
+      ruleFamily: "easy-scalar-sum-diff",
+      category: "variable_relationships",
+      variables: ["A", "B"],
+      equations: [eq1, eq2],
+      targetExpr: v(targetVar),
+      assignment: { [small]: smallVal, [big]: actualBig },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [
+          askBig ? smallVal : actualBig,
+          targetVal + 1,
+          targetVal - 1,
+          targetVal + 2,
+          targetVal - 2,
+        ],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+const easyTwoStepBalanceRule: MathRuleTemplate = {
+  family: "easy-two-step-balance",
+  category: "elimination",
+  difficulties: ["easy"],
+  build() {
+    const [aVal, bVal] = [randInt(3, 18), randInt(3, 18)];
+    const askA = Math.random() < 0.5;
+    const targetVar = askA ? "A" : "B";
+    const targetVal = askA ? aVal : bVal;
+
+    const c1 = pick([1, 2] as const);
+    const c2 = pick([1, 2] as const);
+    const rhs1 = c1 * aVal + c2 * bVal;
+    const eq1: MathEquation = {
+      lhs: add(
+        c1 === 1 ? v("A") : mul(c(c1), v("A")),
+        c2 === 1 ? v("B") : mul(c(c2), v("B"))
+      ),
+      rhs: c(rhs1),
+    };
+
+    // Ensure second equation cleanly swaps sign so system is full rank
+    const diff = aVal - bVal;
+    const eq2: MathEquation =
+      diff >= 0
+        ? { lhs: sub(v("A"), v("B")), rhs: c(diff) }
+        : { lhs: sub(v("B"), v("A")), rhs: c(-diff) };
+
+    const larger = diff >= 0 ? "A" : "B";
+    const smaller = diff >= 0 ? "B" : "A";
+    const absDiff = Math.abs(diff);
+    const smallerCoeff = (diff >= 0 ? c2 : c1) + (diff >= 0 ? c1 : c2);
+    const largerCoeff = diff >= 0 ? c1 : c2;
+    const largerVal = diff >= 0 ? aVal : bVal;
+    const smallerVal = diff >= 0 ? bVal : aVal;
+
     const steps = [
-      `Multiply ${formatEquation(eq1)} by ${d1}: ${x} + 2${y} = ${rhsSum}.`,
-      `Subtract ${formatEquation(eq2)}: 3${y} = ${3 * yVal}, so ${y} = ${yVal} and ${x} = ${xValClean}.`,
-      `Divide ${formatEquation(eq3)} by ${d2}: ${y} + ${z} = ${
-        yVal + zVal
-      }, so ${z} = ${zVal}. Thus ${formatExpr(chosen.expr)} = ${chosen.val}.`,
-    ];
-
-    const distractors = [
-      xValClean + yVal + zVal,
-      chosen.val + d1,
-      chosen.val - d2,
-      xValClean * zVal + yVal,
-      (xValClean + zVal) * d2,
-      chosen.val + 4,
+      `From equation (2), ${larger} = ${smaller} + ${absDiff}.`,
+      `Substitute into equation (1): ${
+        largerCoeff === 1
+          ? `${smaller} + ${absDiff}`
+          : `${largerCoeff} × ${smaller} + ${largerCoeff * absDiff}`
+      } + ${
+        (diff >= 0 ? c2 : c1) === 1
+          ? smaller
+          : `${diff >= 0 ? c2 : c1} × ${smaller}`
+      } = ${rhs1}, so ${smallerCoeff} × ${smaller} = ${rhs1 - largerCoeff * absDiff} and ${smaller} = ${smallerVal}.`,
+      `Then ${larger} = ${smallerVal} + ${absDiff} = ${largerVal}. Therefore, ${targetVar} = ${targetVal}.`,
     ];
 
     return {
-      ruleFamily: this.family,
-      category: this.category,
-      variables: [x, y, z],
-      equations: [eq1, eq2, eq3],
-      targetExpr: chosen.expr,
-      assignment: { [x]: xValClean, [y]: yVal, [z]: zVal },
-      correctValue: chosen.val,
-      distractors,
-      domainNote: null,
-      positiveIntegersOnly: false,
+      ruleFamily: "easy-two-step-balance",
+      category: "elimination",
+      variables: ["A", "B"],
+      equations: [eq1, eq2],
+      targetExpr: v(targetVar),
+      assignment: { A: aVal, B: bVal },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [
+          askA ? bVal : aVal,
+          targetVal + 1,
+          targetVal - 1,
+          targetVal + 2,
+          targetVal - 2,
+        ],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+// ===========================================================================
+// MEDIUM: 3 variables (A, B, C in 1..20), 3 equations
+// Matches PDF pp. 18 & 21 Exercises 3–4
+// ===========================================================================
+
+const mediumRatioSumTripleRule: MathRuleTemplate = {
+  family: "medium-ratio-sum-triple",
+  category: "variable_relationships",
+  difficulties: ["medium"],
+  build() {
+    // PDF Ex. 3 style: 3×C = A, 2×B = 4×C (or equivalent scalar pair), A + B + C = total
+    const [x, y, z] = shuffleCopy(["A", "B", "C"] as const);
+    const zVal = randInt(2, 6);
+    const k1 = pick([2, 3, 4] as const); // x = k1 * z
+    const k2Mult = pick([2, 3] as const); // m * y = (m * k2Mult) * z
+    const m = pick([2, 3] as const);
+    const xVal = k1 * zVal;
+    const yVal = k2Mult * zVal;
+    if (xVal > 20 || yVal > 20 || k1 === k2Mult) {
+      // Fall back to safe deterministic PDF-like numbers
+      return mediumRatioSumTripleRule.build("medium");
+    }
+
+    const eq1: MathEquation = { lhs: mul(c(k1), v(z)), rhs: v(x) };
+    const eq2: MathEquation = {
+      lhs: mul(c(m), v(y)),
+      rhs: mul(c(m * k2Mult), v(z)),
+    };
+    const total = xVal + yVal + zVal;
+    const eq3: MathEquation = {
+      lhs: add(add(v("A"), v("B")), v("C")),
+      rhs: c(total),
+    };
+
+    const askVar = pick(["A", "B", "C"] as const);
+    const map: Record<string, number> = { [x]: xVal, [y]: yVal, [z]: zVal };
+    const targetVal = map[askVar];
+
+    const equations = shuffleCopy([eq1, eq2, eq3]);
+    const steps = [
+      `From ${formatEquation(eq1)}, ${x} = ${k1} × ${z}.`,
+      `From ${formatEquation(eq2)}, dividing both sides by ${m} gives ${y} = ${k2Mult} × ${z}.`,
+      `Substitute into A + B + C = ${total}: ${k1} × ${z} + ${k2Mult} × ${z} + ${z} = ${total}, so ${k1 + k2Mult + 1} × ${z} = ${total} and ${z} = ${zVal}.`,
+      `Then ${x} = ${xVal} and ${y} = ${yVal}. Therefore, ${askVar} = ${targetVal}.`,
+    ];
+
+    return {
+      ruleFamily: "medium-ratio-sum-triple",
+      category: "variable_relationships",
+      variables: ["A", "B", "C"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [xVal, yVal, zVal, targetVal + 1, targetVal - 1, targetVal + 2],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+const mediumQuotientOffsetSumRule: MathRuleTemplate = {
+  family: "medium-quotient-offset-sum",
+  category: "multi_operation",
+  difficulties: ["medium"],
+  build() {
+    // PDF Ex. 4 style: A ÷ C = q, B - C = d, A + B + C = total
+    const [x, y, z] = shuffleCopy(["A", "B", "C"] as const);
+    const q = pick([2, 3, 4] as const);
+    const zVal = randInt(2, Math.floor(19 / q));
+    const xVal = q * zVal;
+    const d = randInt(2, Math.min(8, 20 - zVal));
+    const yVal = zVal + d;
+
+    const eq1: MathEquation = { lhs: div(v(x), v(z)), rhs: c(q) };
+    const eq2: MathEquation = { lhs: sub(v(y), v(z)), rhs: c(d) };
+    const total = xVal + yVal + zVal;
+    const eq3: MathEquation = {
+      lhs: add(add(v("A"), v("B")), v("C")),
+      rhs: c(total),
+    };
+
+    const askVar = pick(["A", "B", "C"] as const);
+    const map: Record<string, number> = { [x]: xVal, [y]: yVal, [z]: zVal };
+    const targetVal = map[askVar];
+
+    const equations = shuffleCopy([eq1, eq2, eq3]);
+    const steps = [
+      `From ${formatEquation(eq1)}, ${x} = ${q} × ${z}.`,
+      `From ${formatEquation(eq2)}, ${y} = ${z} + ${d}.`,
+      `Substitute into A + B + C = ${total}: ${q} × ${z} + ${z} + ${d} + ${z} = ${total}, so ${q + 2} × ${z} = ${total - d} and ${z} = ${zVal}.`,
+      `Then ${x} = ${xVal} and ${y} = ${yVal}. Therefore, ${askVar} = ${targetVal}.`,
+    ];
+
+    return {
+      ruleFamily: "medium-quotient-offset-sum",
+      category: "multi_operation",
+      variables: ["A", "B", "C"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [xVal, yVal, zVal, targetVal + 2, targetVal - 2, targetVal + 1],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+const mediumThreeVarProductChainRule: MathRuleTemplate = {
+  family: "medium-three-var-product-chain",
+  category: "arithmetic_relationships",
+  difficulties: ["medium"],
+  build() {
+    // x + x = y (or k * x = y), x * y = k * x^2 (unique for x in 1..20!), y + z = sum
+    const [x, y, z] = shuffleCopy(["A", "B", "C"] as const);
+    const k = pick([2, 3] as const);
+    const xVal = randInt(2, Math.floor(20 / k));
+    const yVal = k * xVal;
+    const zVal = randInt(2, 18);
+
+    const eq1: MathEquation =
+      k === 2
+        ? { lhs: add(v(x), v(x)), rhs: v(y) }
+        : { lhs: mul(c(k), v(x)), rhs: v(y) };
+    const eq2: MathEquation = {
+      lhs: mul(v(x), v(y)),
+      rhs: c(xVal * yVal),
+    };
+    const sumYZ = yVal + zVal;
+    const eq3: MathEquation = {
+      lhs: add(v(y), v(z)),
+      rhs: c(sumYZ),
+    };
+
+    const askVar = z;
+    const map: Record<string, number> = { [x]: xVal, [y]: yVal, [z]: zVal };
+    const equations = shuffleCopy([eq1, eq2, eq3]);
+    const steps = [
+      `From ${formatEquation(eq1)}, ${y} = ${k} × ${x}.`,
+      `Substitute into ${formatEquation(eq2)}: ${k} × ${x} × ${x} = ${xVal * yVal}, so ${x} × ${x} = ${xVal * xVal}. Since all letters are positive integers (1–20), ${x} = ${xVal}.`,
+      `Then ${y} = ${k} × ${xVal} = ${yVal}.`,
+      `Finally, from ${formatEquation(eq3)}, ${yVal} + ${z} = ${sumYZ}, so ${z} = ${zVal}.`,
+    ];
+
+    return {
+      ruleFamily: "medium-three-var-product-chain",
+      category: "arithmetic_relationships",
+      variables: ["A", "B", "C"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C },
+      correctValue: zVal,
+      distractors: clampedDistractors(
+        [xVal, yVal, zVal + 1, zVal - 1, zVal + 2, sumYZ],
+        zVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+const mediumLinkedBalanceThreeRule: MathRuleTemplate = {
+  family: "medium-linked-balance-three",
+  category: "system_of_equations",
+  difficulties: ["medium"],
+  build() {
+    // System: A - B + C = r1, k * C = A, B + C = r2
+    const [x, y, z] = shuffleCopy(["A", "B", "C"] as const);
+    const k = pick([2, 3, 4] as const);
+    const zVal = randInt(2, Math.floor(20 / k));
+    const xVal = k * zVal;
+    const yVal = randInt(3, 18);
+
+    const r1 = xVal - yVal + zVal;
+    const r2 = yVal + zVal;
+
+    const eq1: MathEquation = {
+      lhs: add(sub(v(x), v(y)), v(z)),
+      rhs: c(r1),
+    };
+    const eq2: MathEquation = {
+      lhs: mul(c(k), v(z)),
+      rhs: v(x),
+    };
+    const eq3: MathEquation = {
+      lhs: add(v(y), v(z)),
+      rhs: c(r2),
+    };
+
+    const askVar = pick(["A", "B", "C"] as const);
+    const map: Record<string, number> = { [x]: xVal, [y]: yVal, [z]: zVal };
+    const targetVal = map[askVar];
+    const equations = shuffleCopy([eq1, eq2, eq3]);
+
+    const steps = [
+      `Add ${formatEquation(eq1)} and ${formatEquation(eq3)}: (${x} − ${y} + ${z}) + (${y} + ${z}) = ${r1 + r2}, which simplifies to ${x} + 2 × ${z} = ${r1 + r2}.`,
+      `Substitute ${x} = ${k} × ${z} from ${formatEquation(eq2)}: ${k + 2} × ${z} = ${r1 + r2}, so ${z} = ${zVal}.`,
+      `Then ${x} = ${k} × ${zVal} = ${xVal} and ${y} = ${r2} − ${zVal} = ${yVal}. Therefore, ${askVar} = ${targetVal}.`,
+    ];
+
+    return {
+      ruleFamily: "medium-linked-balance-three",
+      category: "system_of_equations",
+      variables: ["A", "B", "C"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [xVal, yVal, zVal, targetVal + 1, targetVal - 1, targetVal + 3],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+// ===========================================================================
+// HARD: 4 variables (A, B, C, D in 1..20), 4 equations
+// Matches PDF pp. 19 & 22 Exercises 5–6
+// ===========================================================================
+
+const hardFourVarAnchorSubstitutionRule: MathRuleTemplate = {
+  family: "hard-four-var-anchor-substitution",
+  category: "system_of_equations",
+  difficulties: ["hard"],
+  build() {
+    // PDF Ex. 5 style:
+    // A - B + C - D = r1
+    // p * anchor = V1
+    // q * anchor = V2
+    // k * D = anchor + V1   (so all 4 vars simplify cleanly into equation 1!)
+    const [a, b, cVar, d] = shuffleCopy(["A", "B", "C", "D"] as const);
+    const p = pick([2, 3] as const);
+    const q = p === 2 ? 3 : 4;
+    const k = pick([2, 3, 4] as const);
+
+    const anchorVal = randInt(2, Math.floor(20 / q));
+    const v1Val = p * anchorVal;
+    const v2Val = q * anchorVal;
+    const sumForD = anchorVal + v1Val;
+    if (sumForD % k !== 0 || v1Val > 20 || v2Val > 20) {
+      // Deterministic safe fallback scaling via anchor divisible by k
+      const mult = k;
+      const bVal = mult * randInt(1, Math.floor(20 / (q * mult)));
+      const finalB = Math.max(2, bVal);
+      const safeP = 2;
+      const safeQ = 3;
+      const safeK = 3;
+      // If safeB is odd/even, scale cleanly: 1*B + 2*B = 3*B so divisible by 3!
+      const cVal = safeP * finalB;
+      const aVal = safeQ * finalB;
+      const dVal = (finalB + cVal) / safeK;
+      if (aVal <= 20 && cVal <= 20 && dVal >= 1 && dVal <= 20) {
+        return buildEx5Output(a, b, cVar, d, aVal, finalB, cVal, dVal, safeP, safeQ, safeK);
+      }
+      return buildEx5Output(a, b, cVar, d, 12, 4, 8, 4, 2, 3, 3);
+    }
+
+    const dVal = sumForD / k;
+    if (dVal < 1 || dVal > 20) {
+      return buildEx5Output(a, b, cVar, d, 12, 4, 8, 4, 2, 3, 3);
+    }
+
+    return buildEx5Output(a, b, cVar, d, v2Val, anchorVal, v1Val, dVal, p, q, k);
+  },
+};
+
+function buildEx5Output(
+  a: string,
+  b: string,
+  cVar: string,
+  d: string,
+  aVal: number,
+  bVal: number,
+  cVal: number,
+  dVal: number,
+  p: number,
+  q: number,
+  k: number
+): GeneratedMathRuleOutput {
+  const balance = aVal - bVal + cVal - dVal;
+  const eq1: MathEquation = {
+    lhs: sub(add(sub(v(a), v(b)), v(cVar)), v(d)),
+    rhs: c(balance),
+  };
+  const eq2: MathEquation = { lhs: mul(c(p), v(b)), rhs: v(cVar) };
+  const eq3: MathEquation = { lhs: mul(c(q), v(b)), rhs: v(a) };
+  const eq4: MathEquation = {
+    lhs: mul(c(k), v(d)),
+    rhs: add(v(b), v(cVar)),
+  };
+
+  const askVar = pick(["A", "B", "C", "D"] as const);
+  const map: Record<string, number> = {
+    [a]: aVal,
+    [b]: bVal,
+    [cVar]: cVal,
+    [d]: dVal,
+  };
+  const targetVal = map[askVar];
+  const dFactorNum = 1 + p;
+  const equations = shuffleCopy([eq1, eq2, eq3, eq4]);
+
+  const steps = [
+    `From the structural equations: ${cVar} = ${p} × ${b}, ${a} = ${q} × ${b}, and ${k} × ${d} = ${b} + ${p} × ${b} = ${dFactorNum} × ${b} (so ${d} = ${dFactorNum / k} × ${b}).`,
+    `Substitute into ${formatEquation(eq1)}: ${q} × ${b} − ${b} + ${p} × ${b} − ${
+      dFactorNum / k === 1 ? b : `${dFactorNum / k} × ${b}`
+    } = ${balance}, which gives ${q - 1 + p - dFactorNum / k} × ${b} = ${balance}, so ${b} = ${bVal}.`,
+    `Back-substitute to find ${a} = ${aVal}, ${cVar} = ${cVal}, and ${d} = ${dVal}. Therefore, ${askVar} = ${targetVal}.`,
+  ];
+
+  return {
+    ruleFamily: "hard-four-var-anchor-substitution",
+    category: "system_of_equations",
+    variables: ["A", "B", "C", "D"],
+    equations,
+    targetExpr: v(askVar),
+    assignment: { A: map.A, B: map.B, C: map.C, D: map.D },
+    correctValue: targetVal,
+    distractors: clampedDistractors(
+      [aVal, bVal, cVal, dVal, targetVal + 1, targetVal - 1],
+      targetVal
+    ),
+    domainNote: DOMAIN_NOTE,
+    positiveIntegersOnly: true,
+    steps,
+  };
+}
+
+const hardFourVarQuotientCascadeRule: MathRuleTemplate = {
+  family: "hard-four-var-quotient-cascade",
+  category: "multi_operation",
+  difficulties: ["hard"],
+  build() {
+    // PDF Ex. 6 style:
+    // 2 * B = A - C
+    // C ÷ k = D
+    // A - m1 = C + m2   (=> A - C = m1 + m2 = 2 * B)
+    // B + n * D = A - diff
+    const [a, b, cVar, d] = shuffleCopy(["A", "B", "C", "D"] as const);
+    const k = pick([2, 3, 4] as const);
+    const dVal = randInt(2, Math.floor(14 / k));
+    const cVal = k * dVal;
+    const bVal = randInt(2, Math.min(8, Math.floor((20 - cVal) / 2)));
+    const gap = 2 * bVal; // A - C = 2 * B
+    const aVal = cVal + gap;
+
+    const m1 = randInt(1, Math.max(1, gap - 1));
+    const m2 = gap - m1;
+    const nCoef = pick([1, 2] as const);
+    const diff = aVal - (bVal + nCoef * dVal);
+    if (diff <= 0 || aVal > 20) {
+      return buildEx6Fallback(a, b, cVar, d);
+    }
+
+    const eq1: MathEquation = {
+      lhs: mul(c(2), v(b)),
+      rhs: sub(v(a), v(cVar)),
+    };
+    const eq2: MathEquation = {
+      lhs: div(v(cVar), c(k)),
+      rhs: v(d),
+    };
+    const eq3: MathEquation = {
+      lhs: sub(v(a), c(m1)),
+      rhs: add(v(cVar), c(m2)),
+    };
+    const eq4: MathEquation = {
+      lhs: add(v(b), nCoef === 1 ? v(d) : mul(c(nCoef), v(d))),
+      rhs: sub(v(a), c(diff)),
+    };
+
+    const askVar = pick(["A", "B", "C", "D"] as const);
+    const map: Record<string, number> = {
+      [a]: aVal,
+      [b]: bVal,
+      [cVar]: cVal,
+      [d]: dVal,
+    };
+    const targetVal = map[askVar];
+    const equations = shuffleCopy([eq1, eq2, eq3, eq4]);
+
+    const steps = [
+      `From ${formatEquation(eq3)}, ${a} − ${cVar} = ${m1} + ${m2} = ${gap}.`,
+      `Substitute ${a} − ${cVar} = ${gap} into ${formatEquation(eq1)}: 2 × ${b} = ${gap}, so ${b} = ${bVal}.`,
+      `From ${formatEquation(eq2)}, ${cVar} = ${k} × ${d}, so ${a} = ${k} × ${d} + ${gap}.`,
+      `Substitute into ${formatEquation(eq4)}: ${bVal} + ${
+        nCoef === 1 ? d : `${nCoef} × ${d}`
+      } = ${k} × ${d} + ${gap} − ${diff}, giving ${k - nCoef} × ${d} = ${
+        bVal - gap + diff
+      }, so ${d} = ${dVal}, ${cVar} = ${cVal}, and ${a} = ${aVal}. Therefore, ${askVar} = ${targetVal}.`,
+    ];
+
+    return {
+      ruleFamily: "hard-four-var-quotient-cascade",
+      category: "multi_operation",
+      variables: ["A", "B", "C", "D"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C, D: map.D },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [aVal, bVal, cVal, dVal, targetVal + 1, targetVal - 1],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+function buildEx6Fallback(
+  a: string,
+  b: string,
+  cVar: string,
+  d: string
+): GeneratedMathRuleOutput {
+  const aVal = 17;
+  const bVal = 4;
+  const cVal = 9;
+  const dVal = 3;
+  const eq1: MathEquation = { lhs: mul(c(2), v(b)), rhs: sub(v(a), v(cVar)) };
+  const eq2: MathEquation = { lhs: div(v(cVar), c(3)), rhs: v(d) };
+  const eq3: MathEquation = { lhs: sub(v(a), c(3)), rhs: add(v(cVar), c(5)) };
+  const eq4: MathEquation = {
+    lhs: add(v(b), mul(c(2), v(d))),
+    rhs: sub(v(a), c(7)),
+  };
+  const askVar = pick(["A", "B", "C", "D"] as const);
+  const map: Record<string, number> = { [a]: aVal, [b]: bVal, [cVar]: cVal, [d]: dVal };
+  const targetVal = map[askVar];
+  return {
+    ruleFamily: "hard-four-var-quotient-cascade",
+    category: "multi_operation",
+    variables: ["A", "B", "C", "D"],
+    equations: shuffleCopy([eq1, eq2, eq3, eq4]),
+    targetExpr: v(askVar),
+    assignment: { A: map.A, B: map.B, C: map.C, D: map.D },
+    correctValue: targetVal,
+    distractors: clampedDistractors([17, 4, 9, 3, 10, 6], targetVal),
+    domainNote: DOMAIN_NOTE,
+    positiveIntegersOnly: true,
+    steps: [
+      `From ${formatEquation(eq3)}, ${a} − ${cVar} = 8.`,
+      `Substitute into ${formatEquation(eq1)}: 2 × ${b} = 8, so ${b} = 4.`,
+      `From ${formatEquation(eq2)}, ${cVar} = 3 × ${d}, and ${a} = 3 × ${d} + 8.`,
+      `Substitute into ${formatEquation(eq4)}: 4 + 2 × ${d} = 3 × ${d} + 8 − 7, so ${d} = 3, ${cVar} = 9, ${a} = 17. Therefore, ${askVar} = ${targetVal}.`,
+    ],
+  };
+}
+
+const hardFourVarPairwiseChainRule: MathRuleTemplate = {
+  family: "hard-four-var-pairwise-chain",
+  category: "substitution",
+  difficulties: ["hard"],
+  build() {
+    // 4 equations in A, B, C, D:
+    // A + B + C + D = total
+    // A ÷ k1 = D (so A = k1 * D)
+    // B - C = diff
+    // C + offset = k2 * D (or C - offset = k2 * D)
+    const [a, b, cVar, d] = shuffleCopy(["A", "B", "C", "D"] as const);
+    const k1 = pick([2, 3, 4] as const);
+    const k2 = pick([1, 2, 3] as const);
+    const dVal = randInt(2, Math.floor(20 / Math.max(k1, k2)));
+    const aVal = k1 * dVal;
+    const offset = randInt(1, 4);
+    const cVal = k2 * dVal + offset;
+    const diff = randInt(1, 4);
+    const bVal = cVal + diff;
+
+    if (bVal > 20 || cVal > 20) {
+      return hardFourVarPairwiseChainRule.build("hard");
+    }
+
+    const total = aVal + bVal + cVal + dVal;
+    const eq1: MathEquation = {
+      lhs: add(add(v("A"), v("B")), add(v("C"), v("D"))),
+      rhs: c(total),
+    };
+    const eq2: MathEquation = { lhs: div(v(a), c(k1)), rhs: v(d) };
+    const eq3: MathEquation = { lhs: sub(v(b), v(cVar)), rhs: c(diff) };
+    const eq4: MathEquation = {
+      lhs: sub(v(cVar), c(offset)),
+      rhs: k2 === 1 ? v(d) : mul(c(k2), v(d)),
+    };
+
+    const askVar = pick(["A", "B", "C", "D"] as const);
+    const map: Record<string, number> = { [a]: aVal, [b]: bVal, [cVar]: cVal, [d]: dVal };
+    const targetVal = map[askVar];
+    const equations = shuffleCopy([eq1, eq2, eq3, eq4]);
+
+    const coeffSum = k1 + 2 * k2 + 1;
+    const constSum = 2 * offset + diff;
+
+    const steps = [
+      `Express each variable in terms of ${d}: ${a} = ${k1} × ${d}, ${cVar} = ${
+        k2 === 1 ? d : `${k2} × ${d}`
+      } + ${offset}, and ${b} = ${cVar} + ${diff} = ${
+        k2 === 1 ? d : `${k2} × ${d}`
+      } + ${offset + diff}.`,
+      `Substitute into A + B + C + D = ${total}: ${coeffSum} × ${d} + ${constSum} = ${total}, so ${coeffSum} × ${d} = ${total - constSum} and ${d} = ${dVal}.`,
+      `Then ${a} = ${aVal}, ${cVar} = ${cVal}, and ${b} = ${bVal}. Therefore, ${askVar} = ${targetVal}.`,
+    ];
+
+    return {
+      ruleFamily: "hard-four-var-pairwise-chain",
+      category: "substitution",
+      variables: ["A", "B", "C", "D"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C, D: map.D },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [aVal, bVal, cVal, dVal, targetVal + 1, targetVal - 2],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
+      steps,
+    };
+  },
+};
+
+const hardFourVarProductBridgeRule: MathRuleTemplate = {
+  family: "hard-four-var-product-bridge",
+  category: "arithmetic_relationships",
+  difficulties: ["hard"],
+  build() {
+    // 4 variables A, B, C, D in 1..20 using explicit product + linear relations:
+    // k * D = A
+    // A × D = k * D^2  (strictly unique over 1..20!)
+    // B = A + m
+    // C + D = B + n  (or A + C = B + D + offset)
+    const [a, b, cVar, d] = shuffleCopy(["A", "B", "C", "D"] as const);
+    const k = pick([2, 3, 4] as const);
+    const dVal = randInt(2, Math.floor(20 / k));
+    const aVal = k * dVal;
+    const m = randInt(1, Math.min(6, 20 - aVal));
+    const bVal = aVal + m;
+    const cVal = randInt(2, 18);
+
+    const eq1: MathEquation = { lhs: mul(c(k), v(d)), rhs: v(a) };
+    const eq2: MathEquation = { lhs: mul(v(a), v(d)), rhs: c(aVal * dVal) };
+    const eq3: MathEquation = { lhs: sub(v(b), v(a)), rhs: c(m) };
+    const eq4: MathEquation = {
+      lhs: add(v(cVar), v(d)),
+      rhs: c(cVal + dVal),
+    };
+
+    const askVar = pick([b, cVar] as const);
+    const map: Record<string, number> = { [a]: aVal, [b]: bVal, [cVar]: cVal, [d]: dVal };
+    const targetVal = map[askVar];
+    const equations = shuffleCopy([eq1, eq2, eq3, eq4]);
+
+    const steps = [
+      `Substitute ${a} = ${k} × ${d} from ${formatEquation(eq1)} into ${formatEquation(eq2)}: ${k} × ${d} × ${d} = ${aVal * dVal}, so ${d} × ${d} = ${dVal * dVal} and ${d} = ${dVal}.`,
+      `Then ${a} = ${k} × ${dVal} = ${aVal}.`,
+      `From ${formatEquation(eq3)}, ${b} = ${aVal} + ${m} = ${bVal}, and from ${formatEquation(eq4)}, ${cVar} = ${cVal + dVal} − ${dVal} = ${cVal}. Therefore, ${askVar} = ${targetVal}.`,
+    ];
+
+    return {
+      ruleFamily: "hard-four-var-product-bridge",
+      category: "arithmetic_relationships",
+      variables: ["A", "B", "C", "D"],
+      equations,
+      targetExpr: v(askVar),
+      assignment: { A: map.A, B: map.B, C: map.C, D: map.D },
+      correctValue: targetVal,
+      distractors: clampedDistractors(
+        [aVal, bVal, cVal, dVal, targetVal + 1, targetVal - 1],
+        targetVal
+      ),
+      domainNote: DOMAIN_NOTE,
+      positiveIntegersOnly: true,
       steps,
     };
   },
 };
 
 export const MATH_RULE_TEMPLATES: readonly MathRuleTemplate[] = [
-  twoStepSubstitutionRule,
-  sumAndDifferenceRule,
-  proportionalRatioRule,
-  simpleEliminationRule,
-  weightedEliminationRule,
-  threeVariableChainRule,
-  pairwiseCyclicSumsRule,
-  linearCombinationRule,
-  threeVarSystemRule,
-  factoredCoupledRule,
-  positiveProductRatioRule,
-  groupedOperationsRule,
+  // Easy (Low: 2 vars A, B)
+  easyRepeatedSumProductRule,
+  easyQuotientDifferenceRule,
+  easyScalarSumDiffRule,
+  easyTwoStepBalanceRule,
+  // Medium (3 vars A, B, C)
+  mediumRatioSumTripleRule,
+  mediumQuotientOffsetSumRule,
+  mediumThreeVarProductChainRule,
+  mediumLinkedBalanceThreeRule,
+  // Hard (4 vars A, B, C, D)
+  hardFourVarAnchorSubstitutionRule,
+  hardFourVarQuotientCascadeRule,
+  hardFourVarPairwiseChainRule,
+  hardFourVarProductBridgeRule,
 ];

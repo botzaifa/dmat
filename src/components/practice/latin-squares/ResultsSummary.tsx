@@ -3,7 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { getDifficultyLabel } from "@/lib/latin-squares/storage";
-import type { AnsweredQuestion, Difficulty } from "@/lib/latin-squares/types";
+import {
+  formatCellCoordinate,
+  type AnsweredQuestion,
+  type Difficulty,
+} from "@/lib/latin-squares/types";
 import { LatinSquareGrid } from "./LatinSquareGrid";
 
 interface ResultsSummaryProps {
@@ -194,12 +198,32 @@ export function ResultsSummary({
                   </span>
                 </div>
                 <div className="flex items-center justify-between border-t border-border pt-2 text-xs text-muted">
-                  <span>Prefilled Clues</span>
+                  <span>Prefilled Clues · Target</span>
                   <span className="font-mono">
-                    {reviewedItem.puzzle.analysis.clueCount} / 25
+                    {reviewedItem.puzzle.analysis.clueCount} / 25 ·{" "}
+                    {formatCellCoordinate(
+                      reviewedItem.puzzle.target.row,
+                      reviewedItem.puzzle.target.col
+                    )}
                   </span>
                 </div>
               </div>
+
+              {reviewedItem.puzzle.analysis.steps &&
+                reviewedItem.puzzle.analysis.steps.length > 0 && (
+                  <div className="rounded-lg border border-border bg-background p-4 text-xs sm:text-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Solution Path
+                    </p>
+                    <ol className="mt-2 list-decimal space-y-1 pl-4 text-foreground">
+                      {reviewedItem.puzzle.analysis.steps.map((step, idx) => (
+                        <li key={idx} className="leading-relaxed">
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
             </div>
           </div>
         </section>

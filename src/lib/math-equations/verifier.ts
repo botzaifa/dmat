@@ -368,10 +368,23 @@ export function verifyQuestionIndependently(params: {
           reason: `RREF got ${val.num}/${val.den}, expected ${expectedValue}`,
         };
       }
+      if (positiveIntegersOnly && pivotRowForCol.size === n) {
+        for (let col = 0; col < n; col++) {
+          const pRow = pivotRowForCol.get(col)!;
+          const v = matrix[pRow][n];
+          if (v.den !== 1 || v.num < 1 || v.num > 20) {
+            return {
+              valid: false,
+              method: "failed",
+              reason: `Solved ${variables[col]} outside integer range 1..20`,
+            };
+          }
+        }
+      }
       return { valid: true, method: "linear_rref" };
     }
 
-    // Nonlinear target on a full-rank linear system
+    // Nonlinear target on a full-rank linear system (or positive integer domain check)
     if (pivotRowForCol.size === n) {
       const solvedEnv: Record<string, number> = {};
       for (let col = 0; col < n; col++) {
@@ -379,6 +392,9 @@ export function verifyQuestionIndependently(params: {
         const val = matrix[pRow][n];
         if (val.den !== 1) {
           return { valid: false, method: "failed", reason: "Non-integer variable in linear RREF" };
+        }
+        if (positiveIntegersOnly && (val.num < 1 || val.num > 20)) {
+          return { valid: false, method: "failed", reason: `Variable ${variables[col]}=${val.num} outside [1..20]` };
         }
         solvedEnv[variables[col]] = val.num;
       }
@@ -390,7 +406,7 @@ export function verifyQuestionIndependently(params: {
     }
   }
 
-  // 3. Independent Bounded Nonlinear Constraint Search
+  // 3. Independent Bounded Nonlinear Constraint Search (1..20 for dMAT domain)
   const eqMetadata = equations.map((eq) => {
     const vars = new Set<string>();
     collectExprVars(eq.lhs, vars);
@@ -399,7 +415,7 @@ export function verifyQuestionIndependently(params: {
   });
 
   const minBound = positiveIntegersOnly ? 1 : -40;
-  const maxBound = positiveIntegersOnly ? 55 : 40;
+  const maxBound = positiveIntegersOnly ? 20 : 40;
   const effectiveMin = n >= 3 && !positiveIntegersOnly ? -25 : minBound;
   const effectiveMax = n >= 3 && !positiveIntegersOnly ? 25 : maxBound;
 

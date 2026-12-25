@@ -5,9 +5,9 @@ import type {
 } from "./types";
 
 const KEYS = {
-  seenSignatures: "dmat_fs_seen_signatures_v1",
+  seenSignatures: "dmat_fs_seen_signatures_v2",
   sessionHistory: "dmat_fs_session_history_v1",
-  activeSession: "dmat_fs_active_session_v1",
+  activeSession: "dmat_fs_active_session_v2",
 } as const;
 
 const MAX_SEEN_SIGNATURES = 2500;
@@ -119,7 +119,9 @@ export function getActiveFigureSession(): FigureSessionState | null {
     !session ||
     !Array.isArray(session.questions) ||
     session.questions.length === 0 ||
-    !Array.isArray(session.answers)
+    !Array.isArray(session.answers) ||
+    !Array.isArray(session.questions[0]?.image1Options) ||
+    !Array.isArray(session.questions[0]?.image2Options)
   ) {
     return null;
   }

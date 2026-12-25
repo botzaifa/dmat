@@ -113,42 +113,43 @@ export function matchesDifficulty(
   const { rowClues, colClues } = getTargetRowColClueCounts(clues, targetIdx);
 
   if (difficulty === "easy") {
-    // 10-13 clues, approachable 1-2 wave singles deduction,
-    // without trivially having 4 clues already sitting in the target's row or column.
+    // PDF Low (10-12 clues): direct 1-2 step singles deduction,
+    // without trivially placing 4 clues in the target's row or column.
     return (
       analysis.clueCount >= 10 &&
-      analysis.clueCount <= 13 &&
+      analysis.clueCount <= 12 &&
       analysis.solvedBy === "singles" &&
+      analysis.deductionStepsToTarget >= 1 &&
+      analysis.deductionStepsToTarget <= 2 &&
       analysis.wavesToTarget <= 2 &&
-      analysis.cellsSolvedBeforeTarget <= 2 &&
       rowClues < 4 &&
       colClues < 4
     );
   }
 
   if (difficulty === "medium") {
-    // 7-10 clues, target cannot be solved immediately on step 1; requires 2-4 waves
-    // of logical deduction across multiple rows/columns.
+    // PDF Medium (9-11 clues): multi-step chaining (3-5 linked steps)
+    // across intersecting rows and columns before resolving '?'.
     return (
-      analysis.clueCount >= 7 &&
-      analysis.clueCount <= 10 &&
+      analysis.clueCount >= 9 &&
+      analysis.clueCount <= 11 &&
       analysis.initialTargetCandidates >= 2 &&
       analysis.solvedBy !== "contradiction" &&
       analysis.wavesToTarget >= 2 &&
-      analysis.wavesToTarget <= 4 &&
-      analysis.cellsSolvedBeforeTarget >= 2
+      analysis.deductionStepsToTarget >= 3 &&
+      analysis.deductionStepsToTarget <= 5
     );
   }
 
-  // Hard: sparse 5-8 clues, >=3 initial candidates at '?',
-  // requiring deep multi-step chains, subset eliminations, or forcing/contradiction.
+  // PDF Hard (8-11 clues): multiple initial candidates at '?', requiring
+  // deep multi-step chains (>=5 causal steps), subset logic, or lookahead.
   return (
-    analysis.clueCount >= 5 &&
-    analysis.clueCount <= 8 &&
+    analysis.clueCount >= 8 &&
+    analysis.clueCount <= 11 &&
     analysis.initialTargetCandidates >= 3 &&
     (analysis.solvedBy === "contradiction" ||
-      (analysis.solvedBy === "subsets" && analysis.wavesToTarget >= 2) ||
-      (analysis.wavesToTarget >= 3 && analysis.cellsSolvedBeforeTarget >= 4))
+      (analysis.solvedBy === "subsets" && analysis.deductionStepsToTarget >= 4) ||
+      (analysis.deductionStepsToTarget >= 5 && analysis.wavesToTarget >= 3))
   );
 }
 
@@ -212,7 +213,7 @@ export function generateLatinSquarePuzzle(
     difficulty,
     excludeSignatures,
     preferredTargetIdx,
-    maxAttempts = 250,
+    maxAttempts = 320,
   } = options;
 
   let fallbackCandidate: {
@@ -241,7 +242,7 @@ export function generateLatinSquarePuzzle(
     const expectedAnswer = solution[targetIdx];
     let clueCount = TOTAL_CELLS - 1;
     const minClues =
-      difficulty === "easy" ? 10 : difficulty === "medium" ? 7 : 5;
+      difficulty === "easy" ? 10 : difficulty === "medium" ? 9 : 8;
 
     // Collect valid snapshots along the carving path that satisfy the difficulty
     const snapshots: { clues: number[]; analysis: PuzzleAnalysis }[] = [];
@@ -254,8 +255,7 @@ export function generateLatinSquarePuzzle(
 
       if (isTargetUniquelyDetermined(clues, targetIdx, expectedAnswer)) {
         clueCount--;
-        const maxRange =
-          difficulty === "easy" ? 13 : difficulty === "medium" ? 10 : 8;
+        const maxRange = difficulty === "easy" ? 12 : 11;
 
         if (clueCount <= maxRange) {
           const analysis = analyzePuzzleDeduction(clues, targetIdx);
@@ -263,9 +263,8 @@ export function generateLatinSquarePuzzle(
             const sig = buildPuzzleSignature(clues, targetIdx);
             if (!excludeSignatures || !excludeSignatures.has(sig)) {
               snapshots.push({ clues: [...clues], analysis });
-              // For easy/medium, randomize clue count slightly by not always stopping at the top
-              if (difficulty === "easy" && clueCount <= 11) break;
-              if (difficulty === "medium" && clueCount <= 8) break;
+              if (difficulty === "easy" && clueCount <= 10) break;
+              if (difficulty === "medium" && clueCount <= 9) break;
             }
           }
         }

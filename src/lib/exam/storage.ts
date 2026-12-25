@@ -75,14 +75,24 @@ function safeRemove(key: string): void {
 function isValidActiveSession(val: unknown): val is ActiveExamSession {
   if (!val || typeof val !== "object") return false;
   const s = val as ActiveExamSession;
-  return (
-    typeof s.id === "string" &&
-    typeof s.startedAt === "number" &&
-    typeof s.deadlineAt === "number" &&
-    Array.isArray(s.questions) &&
-    s.questions.length > 0 &&
-    Array.isArray(s.sections)
+  if (
+    typeof s.id !== "string" ||
+    typeof s.startedAt !== "number" ||
+    typeof s.deadlineAt !== "number" ||
+    !Array.isArray(s.questions) ||
+    s.questions.length === 0 ||
+    !Array.isArray(s.sections)
+  ) {
+    return false;
+  }
+  const hasLegacyFigureQuestion = s.questions.some(
+    (q) =>
+      q.kind === "figure-sequences" &&
+      !Array.isArray(
+        (q.payload as { image1Options?: unknown } | undefined)?.image1Options
+      )
   );
+  return !hasLegacyFigureQuestion;
 }
 
 export function getActiveMockExamSession(): ActiveExamSession | null {

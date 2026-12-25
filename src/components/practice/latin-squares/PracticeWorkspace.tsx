@@ -35,6 +35,7 @@ import {
 import {
   QUESTIONS_PER_SESSION,
   SYMBOLS,
+  formatCellCoordinate,
   type AnsweredQuestion,
   type CompletedSessionSummary,
   type Difficulty,
@@ -57,23 +58,23 @@ const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
   {
     id: "easy",
     title: "Easy",
-    cluesRange: "10–13 clues",
+    cluesRange: "10–12 clues",
     description:
       "Approachable puzzles solvable in one or two direct row and column eliminations.",
   },
   {
     id: "medium",
     title: "Medium",
-    cluesRange: "7–10 clues",
+    cluesRange: "9–11 clues",
     description:
-      "Multi-step deduction where intermediate cells must be resolved before the target.",
+      "Multi-step deduction (3–5 linked steps) across intersecting rows and columns.",
   },
   {
     id: "hard",
     title: "Hard",
-    cluesRange: "5–8 clues",
+    cluesRange: "8–11 clues",
     description:
-      "Sparse grids requiring deeper chaining, subset elimination, and lookahead.",
+      "Challenging deduction chains requiring 5+ linked steps, subsets, or lookahead.",
   },
 ];
 
@@ -673,71 +674,77 @@ export function PracticeWorkspace() {
         <div className="mb-6 flex items-center justify-between text-xs text-muted">
           <span>Each symbol A–E appears once per row and column.</span>
           <span className="hidden sm:inline font-mono">
-            {currentPuzzle.analysis.clueCount} clues
+            {currentPuzzle.analysis.clueCount} clues · Target{" "}
+            {formatCellCoordinate(
+              currentPuzzle.target.row,
+              currentPuzzle.target.col
+            )}
           </span>
         </div>
 
-        <LatinSquareGrid
-          key={currentPuzzle.id}
-          puzzle={currentPuzzle}
-          isConfirmed={isCurrentConfirmed}
-          isCorrect={currentAnswerRecord?.isCorrect ?? false}
-        />
+        <div className="flex flex-col items-center justify-center gap-7 sm:flex-row sm:items-center sm:gap-10">
+          <LatinSquareGrid
+            key={currentPuzzle.id}
+            puzzle={currentPuzzle}
+            isConfirmed={isCurrentConfirmed}
+            isCorrect={currentAnswerRecord?.isCorrect ?? false}
+          />
 
-        {/* Answer Options */}
-        <div className="mt-8">
-          <p className="text-center text-xs font-medium uppercase tracking-wider text-muted">
-            Select the missing symbol for ?
-          </p>
+          {/* Answer Options (vertical column beside grid on desktop, 5-across on mobile) */}
+          <div className="w-full sm:w-auto">
+            <p className="text-center text-xs font-medium uppercase tracking-wider text-muted sm:text-left">
+              Options
+            </p>
 
-          <div
-            role="radiogroup"
-            aria-label="Possible symbols"
-            className="mx-auto mt-3 grid max-w-md grid-cols-5 gap-2.5 sm:gap-3"
-          >
-            {SYMBOLS.map((sym) => {
-              const isSelected = isCurrentConfirmed
-                ? currentAnswerRecord.selectedAnswer === sym
-                : selectedOption === sym;
-              const isCorrectOption = currentPuzzle.answer === sym;
+            <div
+              role="radiogroup"
+              aria-label="Possible symbols"
+              className="mx-auto mt-2.5 grid max-w-md grid-cols-5 gap-2.5 sm:mx-0 sm:w-20 sm:grid-cols-1 sm:gap-2"
+            >
+              {SYMBOLS.map((sym) => {
+                const isSelected = isCurrentConfirmed
+                  ? currentAnswerRecord.selectedAnswer === sym
+                  : selectedOption === sym;
+                const isCorrectOption = currentPuzzle.answer === sym;
 
-              let btnClass =
-                "border-border-strong bg-surface text-foreground hover:border-accent hover:bg-accent-soft/40";
+                let btnClass =
+                  "border-border-strong bg-surface text-foreground hover:border-accent hover:bg-accent-soft/40";
 
-              if (!isCurrentConfirmed) {
-                if (isSelected) {
-                  btnClass =
-                    "border-accent bg-accent-soft text-accent ring-2 ring-accent";
-                }
-              } else {
-                if (isCorrectOption) {
-                  btnClass =
-                    "border-success bg-success-soft text-success ring-2 ring-success";
-                } else if (isSelected && !currentAnswerRecord.isCorrect) {
-                  btnClass =
-                    "border-danger bg-danger-soft text-danger ring-2 ring-danger";
+                if (!isCurrentConfirmed) {
+                  if (isSelected) {
+                    btnClass =
+                      "border-accent bg-accent-soft text-accent ring-2 ring-accent";
+                  }
                 } else {
-                  btnClass =
-                    "border-border bg-surface-muted/50 text-muted opacity-65";
+                  if (isCorrectOption) {
+                    btnClass =
+                      "border-success bg-success-soft text-success ring-2 ring-success";
+                  } else if (isSelected && !currentAnswerRecord.isCorrect) {
+                    btnClass =
+                      "border-danger bg-danger-soft text-danger ring-2 ring-danger";
+                  } else {
+                    btnClass =
+                      "border-border bg-surface-muted/50 text-muted opacity-65";
+                  }
                 }
-              }
 
-              return (
-                <button
-                  key={sym}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  disabled={isCurrentConfirmed}
-                  onClick={() => setSelectedOption(sym)}
-                  className={`flex h-12 items-center justify-center rounded-lg border font-mono text-lg font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:h-13 ${
-                    isCurrentConfirmed ? "cursor-default" : "cursor-pointer"
-                  } ${btnClass}`}
-                >
-                  {sym}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={sym}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    disabled={isCurrentConfirmed}
+                    onClick={() => setSelectedOption(sym)}
+                    className={`flex h-11 items-center justify-center rounded-lg border font-mono text-base font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:h-11 ${
+                      isCurrentConfirmed ? "cursor-default" : "cursor-pointer"
+                    } ${btnClass}`}
+                  >
+                    {sym}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -761,51 +768,83 @@ export function PracticeWorkspace() {
               </p>
             </div>
           ) : (
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between animate-fade-in">
-              <div
-                role="status"
-                aria-live="polite"
-                className={`flex-1 rounded-lg border px-4 py-3 text-sm ${
-                  currentAnswerRecord.isCorrect
-                    ? "border-success-border bg-success-soft text-success"
-                    : "border-danger-border bg-danger-soft text-danger"
-                }`}
-              >
-                {currentAnswerRecord.isCorrect ? (
-                  <p className="font-medium">
-                    Correct — the missing symbol is{" "}
-                    <span className="font-mono font-semibold">
-                      {currentPuzzle.answer}
-                    </span>
-                    .
-                  </p>
-                ) : (
-                  <p className="font-medium">
-                    Incorrect — the correct answer is{" "}
-                    <span className="font-mono font-semibold">
-                      {currentPuzzle.answer}
-                    </span>{" "}
-                    <span className="font-normal">
-                      (you selected{" "}
+            <div className="space-y-4 animate-fade-in">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`flex-1 rounded-lg border px-4 py-3 text-sm ${
+                    currentAnswerRecord.isCorrect
+                      ? "border-success-border bg-success-soft text-success"
+                      : "border-danger-border bg-danger-soft text-danger"
+                  }`}
+                >
+                  {currentAnswerRecord.isCorrect ? (
+                    <p className="font-medium">
+                      Correct — the missing symbol at{" "}
                       <span className="font-mono font-semibold">
-                        {currentAnswerRecord.selectedAnswer}
+                        {formatCellCoordinate(
+                          currentPuzzle.target.row,
+                          currentPuzzle.target.col
+                        )}
+                      </span>{" "}
+                      is{" "}
+                      <span className="font-mono font-semibold">
+                        {currentPuzzle.answer}
                       </span>
-                      ).
-                    </span>
-                  </p>
-                )}
+                      .
+                    </p>
+                  ) : (
+                    <p className="font-medium">
+                      Incorrect — the correct answer at{" "}
+                      <span className="font-mono font-semibold">
+                        {formatCellCoordinate(
+                          currentPuzzle.target.row,
+                          currentPuzzle.target.col
+                        )}
+                      </span>{" "}
+                      is{" "}
+                      <span className="font-mono font-semibold">
+                        {currentPuzzle.answer}
+                      </span>{" "}
+                      <span className="font-normal">
+                        (you selected{" "}
+                        <span className="font-mono font-semibold">
+                          {currentAnswerRecord.selectedAnswer}
+                        </span>
+                        ).
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleNextQuestion}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-foreground px-5 py-2.5 text-sm font-medium text-surface transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
+                >
+                  <span>
+                    {isLastQuestion ? "View Results" : "Next Question"}
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={handleNextQuestion}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-foreground px-5 py-2.5 text-sm font-medium text-surface transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
-              >
-                <span>
-                  {isLastQuestion ? "View Results" : "Next Question"}
-                </span>
-                <span aria-hidden="true">→</span>
-              </button>
+              {currentPuzzle.analysis.steps &&
+                currentPuzzle.analysis.steps.length > 0 && (
+                  <div className="rounded-lg border border-border bg-background p-4 text-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Solution Path
+                    </p>
+                    <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-foreground">
+                      {currentPuzzle.analysis.steps.map((step, idx) => (
+                        <li key={idx} className="leading-relaxed">
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
             </div>
           )}
         </div>

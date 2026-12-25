@@ -229,8 +229,12 @@ export function MockExamWorkspace() {
               <strong className="font-medium text-foreground">
                 90 minutes
               </strong>{" "}
-              shared across all {totalQuestions} questions (no individual section
-              timers).
+              shared across all {totalQuestions} questions (nominal subtest pace
+              in the official guide is ~25 minutes per 20-question section).
+            </li>
+            <li>
+              Official test guidance: no written notes are permitted during the
+              exam, and unanswered items should be guessed if you are unsure.
             </li>
             <li>
               Correctness, answers, and solutions remain hidden until you submit
@@ -268,8 +272,8 @@ export function MockExamWorkspace() {
           Full dMAT Examination Roadmap:
         </span>{" "}
         The Subject Module (General Academic Module · 90 minutes) will integrate
-        alongside this Core Module with a scheduled inter-module break in a
-        future update.
+        alongside this Core Module with the official 30-minute inter-module
+        break in a future update.
       </div>
 
       {/* Examination & Timed Practice History */}

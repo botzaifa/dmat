@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { FigureSvg } from "@/components/practice/figure-sequences/FigureSvg";
 import { SequenceStrip } from "@/components/practice/figure-sequences/SequenceStrip";
 import { LatinSquareGrid } from "@/components/practice/latin-squares/LatinSquareGrid";
 import {
@@ -9,8 +8,8 @@ import {
   MathFormula,
 } from "@/components/practice/math-equations/EquationDisplay";
 import type { ExamQuestionItem } from "@/lib/exam/types";
-import { OPTION_LABELS } from "@/lib/figure-sequences/types";
-import { SYMBOLS } from "@/lib/latin-squares/types";
+import { SYMBOLS, formatCellCoordinate } from "@/lib/latin-squares/types";
+import { OPTION_LABELS } from "@/lib/math-equations/types";
 
 interface ExamQuestionViewProps {
   question: ExamQuestionItem;
@@ -42,81 +41,26 @@ export function ExamQuestionView({
 
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between text-xs text-muted">
-          <span>Identify the figure that completes the sequence.</span>
-          <span className="font-mono">Position {q.missingIndex + 1} of 5</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span>
+            Choose the correct continuation matrix (1–3) for both{" "}
+            <strong className="font-semibold text-foreground">Image 1</strong>{" "}
+            and{" "}
+            <strong className="font-semibold text-foreground">Image 2</strong>.
+          </span>
+          <span className="font-mono">4 given · 2 missing</span>
         </div>
 
         <SequenceStrip
           sequence={q.sequence}
-          missingIndex={q.missingIndex}
+          targets={q.targets}
+          image1Options={q.image1Options}
+          image2Options={q.image2Options}
+          selectedAnswer={selectedAnswer}
+          correctAnswer={q.answer}
+          onSelectAnswer={onSelectAnswer}
           isConfirmed={revealSolution}
-          isCorrect={isCorrect}
         />
-
-        <div>
-          <p className="text-center text-xs font-medium uppercase tracking-wider text-muted">
-            {revealSolution ? "Answer Options" : "Select the missing figure for ?"}
-          </p>
-
-          <div
-            role="radiogroup"
-            aria-label="Answer options"
-            className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3"
-          >
-            {OPTION_LABELS.map((label, idx) => {
-              const fig = q.options[idx];
-              const isSelected = selectedAnswer === label;
-              const isCorrectOption = q.answer === label;
-
-              let btnClass =
-                "border-border-strong bg-surface hover:border-accent hover:bg-accent-soft/25";
-              let badgeClass = "bg-surface-muted text-muted";
-
-              if (!revealSolution) {
-                if (isSelected) {
-                  btnClass =
-                    "border-accent bg-accent-soft/45 ring-2 ring-accent";
-                  badgeClass = "bg-accent text-white";
-                }
-              } else {
-                if (isCorrectOption) {
-                  btnClass =
-                    "border-success bg-success-soft/45 ring-2 ring-success";
-                  badgeClass = "bg-success text-white";
-                } else if (isSelected && !isCorrect) {
-                  btnClass =
-                    "border-danger bg-danger-soft/45 ring-2 ring-danger";
-                  badgeClass = "bg-danger text-white";
-                } else {
-                  btnClass = "border-border bg-surface-muted/40 opacity-60";
-                }
-              }
-
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  role="radio"
-                  aria-label={`Option ${label}`}
-                  aria-checked={isSelected}
-                  disabled={revealSolution}
-                  onClick={() => onSelectAnswer?.(label)}
-                  className={`relative flex aspect-square flex-col items-center justify-center rounded-xl border p-2 pt-5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:p-2.5 sm:pt-6 ${
-                    revealSolution ? "cursor-default" : "cursor-pointer"
-                  } ${btnClass}`}
-                >
-                  <span
-                    className={`absolute left-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded font-mono text-[11px] font-semibold transition-colors ${badgeClass}`}
-                  >
-                    {label}
-                  </span>
-                  <FigureSvg figure={fig} className="h-full w-full" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {revealSolution && (
           <div className="rounded-lg border border-border bg-background p-4">
@@ -138,8 +82,10 @@ export function ExamQuestionView({
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between text-xs text-muted">
-          <span>Solve for the target expression using the equations below.</span>
-          <span className="font-mono">{q.equations.length} equations</span>
+          <span>Determine the unknown integer value (1–20) from the equations below.</span>
+          <span className="font-mono">
+            {q.variables.length} vars · {q.equations.length} equations
+          </span>
         </div>
 
         <EquationDisplay
@@ -249,15 +195,74 @@ export function ExamQuestionView({
     <div className="space-y-6">
       <div className="flex items-center justify-between text-xs text-muted">
         <span>Each symbol A–E appears once per row and column.</span>
-        <span className="font-mono">{puzzle.analysis.clueCount} clues</span>
+        <span className="font-mono">
+          {puzzle.analysis.clueCount} clues · Target{" "}
+          {formatCellCoordinate(puzzle.target.row, puzzle.target.col)}
+        </span>
       </div>
 
-      <LatinSquareGrid
-        puzzle={puzzle}
-        isConfirmed={revealSolution}
-        isCorrect={isCorrect}
-        showFullSolution={revealSolution && showFullLatinSolution}
-      />
+      <div className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-center sm:gap-10">
+        <LatinSquareGrid
+          puzzle={puzzle}
+          isConfirmed={revealSolution}
+          isCorrect={isCorrect}
+          showFullSolution={revealSolution && showFullLatinSolution}
+        />
+
+        <div className="w-full sm:w-auto">
+          <p className="text-center text-xs font-medium uppercase tracking-wider text-muted sm:text-left">
+            {revealSolution ? "Options" : "Select symbol for ?"}
+          </p>
+
+          <div
+            role="radiogroup"
+            aria-label="Possible symbols"
+            className="mx-auto mt-2.5 grid max-w-md grid-cols-5 gap-2.5 sm:mx-0 sm:w-20 sm:grid-cols-1 sm:gap-2"
+          >
+            {SYMBOLS.map((sym) => {
+              const isSelected = selectedAnswer === sym;
+              const isCorrectOption = puzzle.answer === sym;
+
+              let btnClass =
+                "border-border-strong bg-surface text-foreground hover:border-accent hover:bg-accent-soft/40";
+
+              if (!revealSolution) {
+                if (isSelected) {
+                  btnClass =
+                    "border-accent bg-accent-soft text-accent ring-2 ring-accent";
+                }
+              } else {
+                if (isCorrectOption) {
+                  btnClass =
+                    "border-success bg-success-soft text-success ring-2 ring-success";
+                } else if (isSelected && !isCorrect) {
+                  btnClass =
+                    "border-danger bg-danger-soft text-danger ring-2 ring-danger";
+                } else {
+                  btnClass =
+                    "border-border bg-surface-muted/50 text-muted opacity-65";
+                }
+              }
+
+              return (
+                <button
+                  key={sym}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  disabled={revealSolution}
+                  onClick={() => onSelectAnswer?.(sym)}
+                  className={`flex h-11 items-center justify-center rounded-lg border font-mono text-base font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                    revealSolution ? "cursor-default" : "cursor-pointer"
+                  } ${btnClass}`}
+                >
+                  {sym}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
 
       {revealSolution && (
         <div className="flex justify-center">
@@ -273,73 +278,32 @@ export function ExamQuestionView({
         </div>
       )}
 
-      <div>
-        <p className="text-center text-xs font-medium uppercase tracking-wider text-muted">
-          {revealSolution ? "Answer Options" : "Select the missing symbol for ?"}
-        </p>
-
-        <div
-          role="radiogroup"
-          aria-label="Possible symbols"
-          className="mx-auto mt-3 grid max-w-md grid-cols-5 gap-2.5 sm:gap-3"
-        >
-          {SYMBOLS.map((sym) => {
-            const isSelected = selectedAnswer === sym;
-            const isCorrectOption = puzzle.answer === sym;
-
-            let btnClass =
-              "border-border-strong bg-surface text-foreground hover:border-accent hover:bg-accent-soft/40";
-
-            if (!revealSolution) {
-              if (isSelected) {
-                btnClass =
-                  "border-accent bg-accent-soft text-accent ring-2 ring-accent";
-              }
-            } else {
-              if (isCorrectOption) {
-                btnClass =
-                  "border-success bg-success-soft text-success ring-2 ring-success";
-              } else if (isSelected && !isCorrect) {
-                btnClass =
-                  "border-danger bg-danger-soft text-danger ring-2 ring-danger";
-              } else {
-                btnClass =
-                  "border-border bg-surface-muted/50 text-muted opacity-65";
-              }
-            }
-
-            return (
-              <button
-                key={sym}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                disabled={revealSolution}
-                onClick={() => onSelectAnswer?.(sym)}
-                className={`flex h-12 items-center justify-center rounded-lg border font-mono text-lg font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:h-13 ${
-                  revealSolution ? "cursor-default" : "cursor-pointer"
-                } ${btnClass}`}
-              >
-                {sym}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {revealSolution && (
         <div className="rounded-lg border border-border bg-background p-4 text-sm text-foreground">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Solution Note
+            Solution Path
           </p>
-          <p className="mt-1.5">
-            Row {puzzle.target.row + 1}, Column {puzzle.target.col + 1} is
-            uniquely determined to be{" "}
-            <span className="font-mono font-semibold text-success">
-              {puzzle.answer}
-            </span>{" "}
-            by row and column uniqueness of symbols A–E.
-          </p>
+          {puzzle.analysis.steps && puzzle.analysis.steps.length > 0 ? (
+            <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-foreground">
+              {puzzle.analysis.steps.map((step, idx) => (
+                <li key={idx} className="leading-relaxed">
+                  {step}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-1.5">
+              Cell{" "}
+              <span className="font-mono font-semibold">
+                {formatCellCoordinate(puzzle.target.row, puzzle.target.col)}
+              </span>{" "}
+              is uniquely determined to be{" "}
+              <span className="font-mono font-semibold text-success">
+                {puzzle.answer}
+              </span>{" "}
+              by row and column uniqueness of symbols A–E.
+            </p>
+          )}
         </div>
       )}
     </div>

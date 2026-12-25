@@ -8,6 +8,7 @@ import type {
   CompletedExamResult,
   ExamModuleId,
 } from "@/lib/exam/types";
+import { formatFigurePairDisplay } from "@/lib/figure-sequences/types";
 import { ExamQuestionView } from "./ExamQuestionView";
 
 interface ExamResultsProps {
@@ -359,18 +360,26 @@ export function ExamResults({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-muted">
                       Your choice:{" "}
                       <span className="font-mono font-semibold text-foreground">
-                        {reviewedItem.selectedAnswer ?? "Unanswered"}
+                        {reviewedItem.question.kind === "figure-sequences"
+                          ? reviewedItem.selectedAnswer
+                            ? formatFigurePairDisplay(reviewedItem.selectedAnswer)
+                            : "Unanswered"
+                          : reviewedItem.selectedAnswer ?? "Unanswered"}
                       </span>
                     </span>
                     <span className="text-xs text-muted">·</span>
                     <span className="text-xs text-muted">
                       Correct:{" "}
                       <span className="font-mono font-semibold text-success">
-                        {reviewedItem.question.correctAnswer}
+                        {reviewedItem.question.kind === "figure-sequences"
+                          ? formatFigurePairDisplay(
+                              reviewedItem.question.correctAnswer
+                            )
+                          : reviewedItem.question.correctAnswer}
                       </span>
                     </span>
                     <span

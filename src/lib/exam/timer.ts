@@ -1,7 +1,7 @@
 import type { ExamModuleBlockBlueprint } from "./types";
 
 export const CORE_MOCK_DURATION_MINUTES = 90;
-export const DEFAULT_TIMED_PRACTICE_MINUTES = 20;
+export const DEFAULT_TIMED_PRACTICE_MINUTES = 25;
 
 export const CORE_MODULE_BLUEPRINT: ExamModuleBlockBlueprint = {
   id: "core",
@@ -25,7 +25,7 @@ export const CORE_MODULE_BLUEPRINT: ExamModuleBlockBlueprint = {
     },
   ],
   // Reserved for future full-exam integration with the 90-minute Subject Module
-  breakAfterMinutes: 15,
+  breakAfterMinutes: 30,
 };
 
 /**

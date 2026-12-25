@@ -97,6 +97,16 @@ for (const difficulty of ["easy", "medium", "hard"] as Difficulty[]) {
         assert.ok(q.formattedEquations.length >= 2);
         assert.ok(q.steps.length >= 1);
 
+        const expectedVarCount =
+          difficulty === "easy" ? 2 : difficulty === "medium" ? 3 : 4;
+        assert.equal(q.variables.length, expectedVarCount);
+        for (const opt of q.options) {
+          assert.ok(opt >= 1 && opt <= 20, `Option ${opt} must be in 1..20`);
+        }
+        for (const eqText of q.formattedEquations) {
+          assert.equal(/[²()]/.test(eqText), false, `Unexpected parens/pow2 in "${eqText}"`);
+        }
+
         const ansIdx = OPTION_LABELS.indexOf(q.answer);
         assert.ok(ansIdx >= 0 && ansIdx < 5);
         assert.equal(q.options[ansIdx], q.correctValue);

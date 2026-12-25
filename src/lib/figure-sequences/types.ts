@@ -1,96 +1,67 @@
-export const OPTION_LABELS = ["A", "B", "C", "D", "E"] as const;
+export const MATRIX_OPTION_LABELS = ["1", "2", "3"] as const;
 
-export type OptionLabel = (typeof OPTION_LABELS)[number];
+export type MatrixChoiceLabel = (typeof MATRIX_OPTION_LABELS)[number];
 
-export const SEQUENCE_LENGTH = 5;
+/**
+ * Answer identifier for paired 4x4 Figure Sequences targets:
+ * `"<Image1Choice>-<Image2Choice>"` where each choice is `"1" | "2" | "3"`.
+ * Partial selections during active answering use `"-2"` or `"1-"`.
+ */
+export type FigurePairCode = `${MatrixChoiceLabel}-${MatrixChoiceLabel}`;
+
+export type OptionLabel = FigurePairCode;
+
+export const MATRIX_SIZE = 4;
+export const GIVEN_SEQUENCE_LENGTH = 4;
+export const TOTAL_SEQUENCE_FRAMES = 6;
 export const QUESTIONS_PER_SESSION = 20;
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export type FillStyle = "outline" | "solid" | "hatched" | "dotted";
-
-export type FigureSize = "sm" | "md" | "lg";
-
-export type DirectionalShape =
-  | "arrow"
-  | "triangle"
-  | "chevron"
-  | "semicircle"
-  | "l_shape";
-
-export type BasicShape =
-  | "circle"
-  | "square"
-  | "triangle"
-  | "diamond"
-  | "pentagon"
-  | "hexagon"
-  | "cross";
-
-export type InnerMark = "none" | "dot" | "ring" | "cross";
-
-export interface OrbitToken {
-  id: string;
-  /** Slot index: 0..7 for 8-point perimeter track, or 0..8 for 3x3 grid */
-  slot: number;
-  shape: BasicShape;
-  fill: FillStyle;
-  size: FigureSize;
-  /** Optional accent flag to distinguish multiple tokens cleanly */
-  accent?: boolean;
-}
-
-export interface OrbitFigureSpec {
-  schema: "orbit";
-  /** "perimeter" uses the 8 outer ring cells of a 3x3 grid; "grid9" uses all 9 cells */
-  track: "perimeter" | "grid9";
-  tokens: OrbitToken[];
-}
-
-export interface TransformFigureSpec {
-  schema: "transform";
-  shape: DirectionalShape;
-  /** Degrees clockwise from up (0, 45, 90, 135, 180, 225, 270, 315) */
-  rotation: number;
-  fill: FillStyle;
-  size: FigureSize;
-  innerMark: InnerMark;
-  /** Optional small satellite dot at 8-point compass slot (0=N, 1=NE, ... 7=NW), or null */
-  satelliteSlot: number | null;
-}
-
-export interface CollectionFigureSpec {
-  schema: "collection";
-  count: number; // 1..6
-  shape: BasicShape;
-  fill: FillStyle;
-  size: FigureSize;
-  /** Optional secondary fill for alternating items inside the cluster (e.g. "solid" vs "outline") */
-  alternateSecondFill?: FillStyle | null;
-}
-
-export interface GridCellsFigureSpec {
-  schema: "grid_cells";
-  /** Length-9 array representing a 3x3 grid: null = empty, or FillStyle = filled cell */
-  cells: (FillStyle | null)[];
-  /** Optional outer marker dot on 8-point compass (0..7) or null */
-  cornerMarker: number | null;
-}
-
-export type FigureSpec =
-  | OrbitFigureSpec
-  | TransformFigureSpec
-  | CollectionFigureSpec
-  | GridCellsFigureSpec;
-
 export type ReasoningCategory =
+  | "movement_bounce"
+  | "movement_perimeter"
+  | "acceleration"
   | "rotation"
-  | "movement"
-  | "addition_removal"
-  | "shape_size_quantity"
-  | "alternating"
-  | "shading_attributes"
+  | "color_cycle"
   | "combined";
+
+export type MatrixColor =
+  | "black"
+  | "pink"
+  | "yellow"
+  | "green"
+  | "orange"
+  | "blue"
+  | "white";
+
+export type DirectionalMatrixShape =
+  | "triangle"
+  | "arrow"
+  | "semicircle"
+  | "l_shape"
+  | "pacman";
+
+export type SymmetricMatrixShape = "circle" | "square" | "diamond" | "cross";
+
+export type MatrixShape = DirectionalMatrixShape | SymmetricMatrixShape;
+
+export interface MatrixFigure {
+  shape: MatrixShape;
+  color: MatrixColor;
+  /** Row index in 4x4 matrix (0..3 top-to-bottom) */
+  row: number;
+  /** Column index in 4x4 matrix (0..3 left-to-right) */
+  col: number;
+  /** Orientation in 90-degree increments (0, 90, 180, 270) */
+  angle: 0 | 90 | 180 | 270;
+}
+
+export interface MatrixSpec {
+  figures: MatrixFigure[];
+}
+
+export type FigureSpec = MatrixSpec;
 
 export interface FigureSequenceQuestion {
   id: string;
@@ -98,22 +69,23 @@ export interface FigureSequenceQuestion {
   difficulty: Difficulty;
   category: ReasoningCategory;
   ruleFamily: string;
-  /** 5-element sequence; `sequence[missingIndex]` equals the correct answer */
-  sequence: FigureSpec[];
-  /** Index (2, 3, or 4) of the missing figure displayed as '?' */
-  missingIndex: number;
-  /** 5 distinct visual options corresponding to A..E */
-  options: FigureSpec[];
-  /** Correct option label ('A'..'E') */
-  answer: OptionLabel;
-  /** Concise explanation of the underlying rule */
+  /** First 4 given 4x4 matrices */
+  sequence: MatrixSpec[];
+  /** Exact target matrices for Matrix 5 (Image 1) and Matrix 6 (Image 2) */
+  targets: [MatrixSpec, MatrixSpec];
+  /** 3 candidate matrices displayed vertically under the first '?' (Image 1) */
+  image1Options: [MatrixSpec, MatrixSpec, MatrixSpec];
+  /** 3 candidate matrices displayed vertically under the second '?' (Image 2) */
+  image2Options: [MatrixSpec, MatrixSpec, MatrixSpec];
+  /** Canonical answer code e.g. "2-1" (Matrix 2 for Image 1, Matrix 1 for Image 2) */
+  answer: FigurePairCode;
   explanation: string;
 }
 
 export interface AnsweredFigureQuestion {
   questionIndex: number;
   question: FigureSequenceQuestion;
-  selectedAnswer: OptionLabel;
+  selectedAnswer: FigurePairCode;
   isCorrect: boolean;
   answeredAt: number;
 }
@@ -136,4 +108,41 @@ export interface CompletedFigureSessionSummary {
   correctCount: number;
   incorrectCount: number;
   accuracy: number;
+}
+
+export function parseFigurePairAnswer(val: string | null | undefined): {
+  image1: MatrixChoiceLabel | null;
+  image2: MatrixChoiceLabel | null;
+} {
+  if (!val || typeof val !== "string") {
+    return { image1: null, image2: null };
+  }
+  const [p1, p2] = val.split("-");
+  const image1 =
+    p1 === "1" || p1 === "2" || p1 === "3" ? (p1 as MatrixChoiceLabel) : null;
+  const image2 =
+    p2 === "1" || p2 === "2" || p2 === "3" ? (p2 as MatrixChoiceLabel) : null;
+  return { image1, image2 };
+}
+
+export function formatPartialFigurePair(
+  image1: MatrixChoiceLabel | null,
+  image2: MatrixChoiceLabel | null
+): string | null {
+  if (!image1 && !image2) return null;
+  return `${image1 ?? ""}-${image2 ?? ""}`;
+}
+
+export function isCompleteFigurePair(
+  val: string | null | undefined
+): val is FigurePairCode {
+  const parsed = parseFigurePairAnswer(val);
+  return parsed.image1 !== null && parsed.image2 !== null;
+}
+
+export function formatFigurePairDisplay(val: string | null | undefined): string {
+  const { image1, image2 } = parseFigurePairAnswer(val);
+  const s1 = image1 ? `Img 1: Matrix ${image1}` : "Img 1: —";
+  const s2 = image2 ? `Img 2: Matrix ${image2}` : "Img 2: —";
+  return `${s1} · ${s2}`;
 }

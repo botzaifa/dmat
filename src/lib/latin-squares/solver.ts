@@ -1,4 +1,12 @@
-import { GRID_SIZE, type DeductionMethod, type PuzzleAnalysis } from "./types";
+import {
+  COLUMN_LABELS,
+  GRID_SIZE,
+  ROW_LABELS,
+  SYMBOLS,
+  formatCellCoordinate,
+  type DeductionMethod,
+  type PuzzleAnalysis,
+} from "./types";
 
 export const TOTAL_CELLS = GRID_SIZE * GRID_SIZE;
 export const ALL_MASK = (1 << GRID_SIZE) - 1; // 0b11111 = 31
@@ -312,25 +320,142 @@ export function analyzePuzzleDeduction(
     return changed;
   }
 
+  interface DiscoveryRecord {
+    idx: number;
+    sym: number;
+    reason: string;
+    deps: number[];
+  }
+
+  function buildNakedSingleReason(idx: number, sym: number): DiscoveryRecord {
+    const r = (idx / GRID_SIZE) | 0;
+    const c = idx % GRID_SIZE;
+    const coord = formatCellCoordinate(r, c);
+    const colLabel = COLUMN_LABELS[c];
+    const rowLabel = ROW_LABELS[r];
+    const deps = new Set<number>();
+
+    const rowSyms: string[] = [];
+    const colSyms: string[] = [];
+
+    for (let k = 0; k < GRID_SIZE; k++) {
+      const rCell = r * GRID_SIZE + k;
+      if (rCell !== idx && grid[rCell] !== -1) {
+        rowSyms.push(SYMBOLS[grid[rCell]]);
+        if (clues[rCell] === -1) deps.add(rCell);
+      }
+      const cCell = k * GRID_SIZE + c;
+      if (cCell !== idx && grid[cCell] !== -1) {
+        colSyms.push(SYMBOLS[grid[cCell]]);
+        if (clues[cCell] === -1) deps.add(cCell);
+      }
+    }
+
+    const parts: string[] = [];
+    if (rowSyms.length > 0) parts.push(`row ${rowLabel} has ${rowSyms.join(", ")}`);
+    if (colSyms.length > 0) parts.push(`column ${colLabel} has ${colSyms.join(", ")}`);
+
+    return {
+      idx,
+      sym,
+      reason: `Cell ${coord}: ${parts.join(" and ")}, leaving only ${SYMBOLS[sym]}.`,
+      deps: [...deps],
+    };
+  }
+
+  function buildHiddenSingleReason(
+    idx: number,
+    sym: number,
+    unitType: "row" | "col"
+  ): DiscoveryRecord {
+    const r = (idx / GRID_SIZE) | 0;
+    const c = idx % GRID_SIZE;
+    const coord = formatCellCoordinate(r, c);
+    const colLabel = COLUMN_LABELS[c];
+    const rowLabel = ROW_LABELS[r];
+    const symChar = SYMBOLS[sym];
+    const deps = new Set<number>();
+
+    if (unitType === "row") {
+      const blockers: string[] = [];
+      for (let k = 0; k < GRID_SIZE; k++) {
+        if (k === c) continue;
+        const cell = r * GRID_SIZE + k;
+        if (grid[cell] !== -1) {
+          if (clues[cell] === -1) deps.add(cell);
+        } else {
+          blockers.push(COLUMN_LABELS[k]);
+          for (let rr = 0; rr < GRID_SIZE; rr++) {
+            const colCell = rr * GRID_SIZE + k;
+            if (grid[colCell] === sym && clues[colCell] === -1) {
+              deps.add(colCell);
+            }
+          }
+        }
+      }
+      const blockerNote =
+        blockers.length > 0
+          ? ` (blocked in column${blockers.length === 1 ? "" : "s"} ${blockers.join(", ")})`
+          : "";
+      return {
+        idx,
+        sym,
+        reason: `In row ${rowLabel}, ${symChar} can only go in ${coord}${blockerNote}.`,
+        deps: [...deps],
+      };
+    }
+
+    const blockers: string[] = [];
+    for (let k = 0; k < GRID_SIZE; k++) {
+      if (k === r) continue;
+      const cell = k * GRID_SIZE + c;
+      if (grid[cell] !== -1) {
+        if (clues[cell] === -1) deps.add(cell);
+      } else {
+        blockers.push(ROW_LABELS[k]);
+        for (let cc = 0; cc < GRID_SIZE; cc++) {
+          const rowCell = k * GRID_SIZE + cc;
+          if (grid[rowCell] === sym && clues[rowCell] === -1) {
+            deps.add(rowCell);
+          }
+        }
+      }
+    }
+    const blockerNote =
+      blockers.length > 0
+        ? ` (blocked in row${blockers.length === 1 ? "" : "s"} ${blockers.join(", ")})`
+        : "";
+    return {
+      idx,
+      sym,
+      reason: `In column ${colLabel}, ${symChar} can only go in ${coord}${blockerNote}.`,
+      deps: [...deps],
+    };
+  }
+
   let wavesToTarget = 0;
   let cellsSolvedBeforeTarget = 0;
   let usedSubsets = false;
   let solvedBy: DeductionMethod = "contradiction";
+  const recordsByCell = new Map<number, DiscoveryRecord>();
+  const subsetNotes: string[] = [];
 
   while (grid[targetIdx] === -1) {
     // Collect all Naked Singles and Hidden Singles available in the current state
-    const waveDiscoveries = new Map<number, number>();
+    const waveDiscoveries = new Map<number, DiscoveryRecord>();
 
     // Naked singles
     for (let i = 0; i < TOTAL_CELLS; i++) {
       if (grid[i] !== -1) continue;
       if (POPCOUNT_5[masks[i]] === 1) {
-        waveDiscoveries.set(i, BIT_TO_INDEX[masks[i]]);
+        waveDiscoveries.set(i, buildNakedSingleReason(i, BIT_TO_INDEX[masks[i]]));
       }
     }
 
     // Hidden singles in rows and columns
-    for (const unit of UNITS) {
+    for (let uIdx = 0; uIdx < UNITS.length; uIdx++) {
+      const unit = UNITS[uIdx];
+      const unitType: "row" | "col" = uIdx < GRID_SIZE ? "row" : "col";
       for (let sym = 0; sym < GRID_SIZE; sym++) {
         const bit = 1 << sym;
         let alreadyPlaced = false;
@@ -351,7 +476,10 @@ export function analyzePuzzleDeduction(
 
         if (!alreadyPlaced && count === 1 && foundIdx !== -1) {
           if (!waveDiscoveries.has(foundIdx)) {
-            waveDiscoveries.set(foundIdx, sym);
+            waveDiscoveries.set(
+              foundIdx,
+              buildHiddenSingleReason(foundIdx, sym, unitType)
+            );
           }
         }
       }
@@ -359,13 +487,16 @@ export function analyzePuzzleDeduction(
 
     if (waveDiscoveries.size > 0) {
       wavesToTarget++;
-      if (waveDiscoveries.has(targetIdx)) {
+      const targetRec = waveDiscoveries.get(targetIdx);
+      if (targetRec) {
+        recordsByCell.set(targetIdx, targetRec);
         solvedBy = usedSubsets ? "subsets" : "singles";
         break;
       }
-      for (const [idx, sym] of waveDiscoveries.entries()) {
+      for (const [idx, rec] of waveDiscoveries.entries()) {
         if (grid[idx] === -1) {
-          placeSymbol(idx, sym);
+          placeSymbol(idx, rec.sym);
+          recordsByCell.set(idx, rec);
           cellsSolvedBeforeTarget++;
         }
       }
@@ -375,6 +506,11 @@ export function analyzePuzzleDeduction(
     // Escalate to subset elimination if singles stalled
     if (applySubsets()) {
       usedSubsets = true;
+      if (subsetNotes.length === 0) {
+        subsetNotes.push(
+          "After direct singles stall, eliminate candidates using naked/hidden pairs or triples within rows and columns."
+        );
+      }
       continue;
     }
 
@@ -383,12 +519,62 @@ export function analyzePuzzleDeduction(
     break;
   }
 
+  // Extract minimal ordered causal chain leading to targetIdx
+  const orderedSteps: string[] = [];
+  const visited = new Set<number>();
+
+  function collectChain(cellIdx: number): void {
+    if (visited.has(cellIdx)) return;
+    visited.add(cellIdx);
+    const rec = recordsByCell.get(cellIdx);
+    if (!rec) return;
+    for (const dep of rec.deps) {
+      collectChain(dep);
+    }
+    orderedSteps.push(rec.reason);
+  }
+
+  if (recordsByCell.has(targetIdx)) {
+    if (usedSubsets && subsetNotes.length > 0) {
+      orderedSteps.push(...subsetNotes);
+    }
+    collectChain(targetIdx);
+  } else {
+    // Contradiction / lookahead path: list deduced prerequisite cells then candidate test
+    for (const rec of recordsByCell.values()) {
+      orderedSteps.push(rec.reason);
+    }
+    if (usedSubsets && subsetNotes.length > 0) {
+      orderedSteps.push(...subsetNotes);
+    }
+    const targetCoord = formatCellCoordinate(
+      (targetIdx / GRID_SIZE) | 0,
+      targetIdx % GRID_SIZE
+    );
+    const cands: number[] = [];
+    for (let sym = 0; sym < GRID_SIZE; sym++) {
+      if (masks[targetIdx] & (1 << sym)) cands.push(sym);
+    }
+    const valid = cands.filter((sym) => canCompleteWith(clues, targetIdx, sym));
+    if (valid.length === 1) {
+      const eliminated = cands
+        .filter((s) => s !== valid[0])
+        .map((s) => SYMBOLS[s])
+        .join(", ");
+      orderedSteps.push(
+        `By lookahead on ${targetCoord}: testing ${eliminated} leads to a row/column contradiction, leaving ${SYMBOLS[valid[0]]} as the only valid symbol.`
+      );
+    }
+  }
+
   return {
     clueCount,
     initialTargetCandidates,
     wavesToTarget,
     cellsSolvedBeforeTarget,
+    deductionStepsToTarget: orderedSteps.length,
     usedSubsets,
     solvedBy,
+    steps: orderedSteps,
   };
 }

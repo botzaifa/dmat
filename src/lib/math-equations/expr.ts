@@ -122,7 +122,7 @@ export function formatExpr(expr: MathExpr): string {
     }
 
     case "mul": {
-      // Implicit multiplication for `const * var` or `const * (grouped expr)`
+      // Format `const * var` explicitly with `×` (e.g. `3 × C`, `2 × B`) per dMAT notation
       if (
         expr.left.kind === "const" &&
         (expr.right.kind === "var" ||
@@ -135,11 +135,11 @@ export function formatExpr(expr: MathExpr): string {
         if (expr.right.kind === "add" || expr.right.kind === "sub") {
           if (coef === 1) return `(${r})`;
           if (coef === -1) return `−(${r})`;
-          return `${formatExpr(c(coef))}(${r})`;
+          return `${formatExpr(c(coef))} × (${r})`;
         }
         if (coef === 1) return r;
         if (coef === -1) return `−${r}`;
-        return `${formatExpr(c(coef))}${r}`;
+        return `${formatExpr(c(coef))} × ${r}`;
       }
 
       const lRaw = formatExpr(expr.left);

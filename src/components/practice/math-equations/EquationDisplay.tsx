@@ -6,15 +6,26 @@ interface MathFormulaProps {
 }
 
 /**
- * Renders formatted algebraic equations and expressions with italicized
- * serif variables, crisp tabular numerals, and balanced operator spacing.
+ * Renders formatted algebraic equations and expressions with crisp
+ * accented variables (upright uppercase A–D, italic serif lowercase),
+ * tabular numerals, and balanced operator spacing.
  */
 export function MathFormula({ text, className = "" }: MathFormulaProps) {
-  const tokens = text.split(/(?<![A-Za-z])([a-z])(?![A-Za-z])/g);
+  const tokens = text.split(/(?<![A-Za-z])([A-Za-z])(?![A-Za-z])/g);
 
   return (
     <span className={`font-sans tabular-nums tracking-tight ${className}`}>
       {tokens.map((tok, idx) => {
+        if (/^[A-Z]$/.test(tok)) {
+          return (
+            <span
+              key={idx}
+              className="font-mono font-bold text-accent px-[0.5px]"
+            >
+              {tok}
+            </span>
+          );
+        }
         if (/^[a-z]$/.test(tok)) {
           return (
             <span
@@ -80,7 +91,7 @@ export function EquationDisplay({
         }`}
       >
         <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-          Find
+          What number does
         </span>
         <span
           className={`${
@@ -88,6 +99,9 @@ export function EquationDisplay({
           } font-semibold text-foreground`}
         >
           <MathFormula text={target} />
+        </span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-accent">
+          correspond to?
         </span>
       </div>
     </div>

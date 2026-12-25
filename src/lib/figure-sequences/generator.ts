@@ -1,12 +1,14 @@
-import { isOptionSetDistinct, RULE_TEMPLATES, type RuleTemplate } from "./rules";
-import { normalizeAngle, normalizeSlot, serializeFigure } from "./serialize";
+import { isThreeOptionSetDistinct, RULE_TEMPLATES, type RuleTemplate } from "./rules";
+import { serializeMatrix } from "./serialize";
 import {
-  OPTION_LABELS,
+  GIVEN_SEQUENCE_LENGTH,
+  MATRIX_OPTION_LABELS,
   QUESTIONS_PER_SESSION,
+  TOTAL_SEQUENCE_FRAMES,
   type Difficulty,
+  type FigurePairCode,
   type FigureSequenceQuestion,
-  type FigureSpec,
-  type FillStyle,
+  type MatrixSpec,
 } from "./types";
 
 function shuffleInPlace<T>(arr: T[]): T[] {
@@ -21,68 +23,12 @@ function shuffleInPlace<T>(arr: T[]): T[] {
 
 function buildQuestionSignature(
   ruleFamily: string,
-  sequence: readonly FigureSpec[],
-  missingIndex: number
+  givenSequence: readonly MatrixSpec[],
+  targets: readonly [MatrixSpec, MatrixSpec]
 ): string {
-  const seqKey = sequence.map((f) => serializeFigure(f)).join(";");
-  return `${ruleFamily}@${missingIndex}:${seqKey}`;
-}
-
-function synthesizeFallbackDistractors(correct: FigureSpec): FigureSpec[] {
-  const extras: FigureSpec[] = [];
-  const fills: FillStyle[] = ["outline", "hatched", "dotted", "solid"];
-
-  switch (correct.schema) {
-    case "transform": {
-      for (const deg of [45, 90, 135, 180, 225, 270, 315]) {
-        extras.push({
-          ...correct,
-          rotation: normalizeAngle(correct.rotation + deg),
-        });
-      }
-      for (const f of fills) {
-        extras.push({ ...correct, fill: f });
-      }
-      break;
-    }
-    case "orbit": {
-      const mod = correct.track === "perimeter" ? 8 : 9;
-      for (let d = 1; d < mod; d++) {
-        extras.push({
-          ...correct,
-          tokens: correct.tokens.map((t, idx) =>
-            idx === 0 ? { ...t, slot: normalizeSlot(t.slot + d, mod) } : t
-          ),
-        });
-      }
-      break;
-    }
-    case "collection": {
-      for (let c = 1; c <= 6; c++) {
-        extras.push({ ...correct, count: c });
-      }
-      for (const f of fills) {
-        extras.push({ ...correct, fill: f });
-      }
-      break;
-    }
-    case "grid_cells": {
-      for (const f of fills) {
-        extras.push({
-          ...correct,
-          cells: correct.cells.map((c) => (c !== null ? f : null)),
-        });
-      }
-      for (let idx = 0; idx < 9; idx++) {
-        const next = [...correct.cells];
-        next[idx] = next[idx] ? null : "solid";
-        extras.push({ ...correct, cells: next });
-      }
-      break;
-    }
-  }
-
-  return extras;
+  const seqKey = givenSequence.map((f) => serializeMatrix(f)).join(";");
+  const tgtKey = `${serializeMatrix(targets[0])};${serializeMatrix(targets[1])}`;
+  return `${ruleFamily}:${seqKey}=>${tgtKey}`;
 }
 
 function buildQuestionFromTemplate(
@@ -91,49 +37,58 @@ function buildQuestionFromTemplate(
   indexLabel: string
 ): FigureSequenceQuestion | null {
   const generated = template.build(difficulty);
-  const { sequence, missingIndex, distractors, explanation, ruleFamily, category } =
-    generated;
-
-  const correct = sequence[missingIndex];
-  const correctKey = serializeFigure(correct);
-  const seenOptionKeys = new Set<string>([correctKey]);
-  const chosenDistractors: FigureSpec[] = [];
-
-  for (const candidate of [
-    ...distractors,
-    ...synthesizeFallbackDistractors(correct),
-  ]) {
-    if (chosenDistractors.length >= 4) break;
-    const key = serializeFigure(candidate);
-    if (!seenOptionKeys.has(key)) {
-      seenOptionKeys.add(key);
-      chosenDistractors.push(candidate);
-    }
+  if (!generated || generated.frames.length !== TOTAL_SEQUENCE_FRAMES) {
+    return null;
   }
 
-  if (chosenDistractors.length < 4) return null;
+  const givenSequence = generated.frames.slice(0, GIVEN_SEQUENCE_LENGTH);
+  const target1 = generated.frames[4];
+  const target2 = generated.frames[5];
+  const targets: [MatrixSpec, MatrixSpec] = [target1, target2];
 
-  const options = shuffleInPlace([correct, ...chosenDistractors]);
-  if (!isOptionSetDistinct(correct, options)) return null;
+  const image1Pool = shuffleInPlace([
+    target1,
+    generated.image1Distractors[0],
+    generated.image1Distractors[1],
+  ]);
+  const image2Pool = shuffleInPlace([
+    target2,
+    generated.image2Distractors[0],
+    generated.image2Distractors[1],
+  ]);
 
-  const answerIdx = options.findIndex(
-    (opt) => serializeFigure(opt) === correctKey
+  if (
+    !isThreeOptionSetDistinct(target1, image1Pool) ||
+    !isThreeOptionSetDistinct(target2, image2Pool)
+  ) {
+    return null;
+  }
+
+  const t1Key = serializeMatrix(target1);
+  const t2Key = serializeMatrix(target2);
+  const ans1Idx = image1Pool.findIndex((o) => serializeMatrix(o) === t1Key);
+  const ans2Idx = image2Pool.findIndex((o) => serializeMatrix(o) === t2Key);
+  if (ans1Idx === -1 || ans2Idx === -1) return null;
+
+  const answer: FigurePairCode = `${MATRIX_OPTION_LABELS[ans1Idx]}-${MATRIX_OPTION_LABELS[ans2Idx]}`;
+  const signature = buildQuestionSignature(
+    generated.ruleFamily,
+    givenSequence,
+    targets
   );
-  if (answerIdx === -1) return null;
-
-  const signature = buildQuestionSignature(ruleFamily, sequence, missingIndex);
 
   return {
-    id: `${indexLabel}-${signature.slice(0, 48)}`,
+    id: `${indexLabel}-${Math.random().toString(36).slice(2, 8)}`,
     signature,
     difficulty,
-    category,
-    ruleFamily,
-    sequence,
-    missingIndex,
-    options,
-    answer: OPTION_LABELS[answerIdx],
-    explanation,
+    category: generated.category,
+    ruleFamily: generated.ruleFamily,
+    sequence: givenSequence,
+    targets,
+    image1Options: [image1Pool[0], image1Pool[1], image1Pool[2]],
+    image2Options: [image2Pool[0], image2Pool[1], image2Pool[2]],
+    answer,
+    explanation: generated.explanation,
   };
 }
 
@@ -146,21 +101,21 @@ export function generateFigureSequenceQuestion(
     maxAttempts?: number;
   }
 ): FigureSequenceQuestion {
-  const eligibleTemplates = RULE_TEMPLATES.filter((t) =>
+  const eligible = RULE_TEMPLATES.filter((t) =>
     t.difficulties.includes(difficulty)
   );
   const preferred = options?.preferredTemplate;
   const exclude = options?.excludeSignatures;
   const indexLabel = options?.indexLabel ?? `fs-${difficulty}`;
-  const maxAttempts = options?.maxAttempts ?? 40;
+  const maxAttempts = options?.maxAttempts ?? 120;
 
   let fallback: FigureSequenceQuestion | null = null;
 
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const template =
-      preferred && attempt < 15
+      preferred && attempt < 40
         ? preferred
-        : eligibleTemplates[Math.floor(Math.random() * eligibleTemplates.length)];
+        : eligible[Math.floor(Math.random() * eligible.length)];
 
     const question = buildQuestionFromTemplate(template, difficulty, indexLabel);
     if (!question) continue;
@@ -173,19 +128,22 @@ export function generateFigureSequenceQuestion(
 
   if (fallback) return fallback;
 
-  // Deterministic final guarantee
-  for (const template of eligibleTemplates) {
-    const q = buildQuestionFromTemplate(template, difficulty, indexLabel);
-    if (q) return q;
+  for (const template of eligible) {
+    for (let retry = 0; retry < 40; retry++) {
+      const q = buildQuestionFromTemplate(template, difficulty, indexLabel);
+      if (q) return q;
+    }
   }
 
-  throw new Error(`Unable to generate figure sequence for difficulty: ${difficulty}`);
+  throw new Error(
+    `Unable to generate valid Figure Sequence question for difficulty: ${difficulty}`
+  );
 }
 
 /**
  * Generates a balanced 20-question Figure Sequences practice session,
- * distributing questions across all eligible rule families and avoiding
- * repeats from `seenSignatures`.
+ * distributing across all eligible reasoning rule families for the difficulty
+ * and avoiding any previously seen question signatures.
  */
 export function generateFigureSessionQuestions(
   difficulty: Difficulty,
@@ -198,11 +156,9 @@ export function generateFigureSessionQuestions(
   const sessionSeen = new Set<string>(seenSignatures);
   const questions: FigureSequenceQuestion[] = [];
 
-  // Build balanced template queue across rounds so all rule families appear
   const templateQueue: RuleTemplate[] = [];
   while (templateQueue.length < count) {
-    const batch = shuffleInPlace([...eligible]);
-    templateQueue.push(...batch);
+    templateQueue.push(...shuffleInPlace([...eligible]));
   }
 
   for (let i = 0; i < count; i++) {
@@ -212,10 +168,7 @@ export function generateFigureSessionQuestions(
       indexLabel: `q${i + 1}`,
     });
     sessionSeen.add(question.signature);
-    questions.push({
-      ...question,
-      id: `q${i + 1}-${Math.random().toString(36).slice(2, 8)}`,
-    });
+    questions.push(question);
   }
 
   return questions;

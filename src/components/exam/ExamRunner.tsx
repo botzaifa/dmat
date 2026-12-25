@@ -10,9 +10,19 @@ import {
 import type {
   ActiveExamSession,
   CompletedExamResult,
+  ExamQuestionItem,
 } from "@/lib/exam/types";
-import { OPTION_LABELS } from "@/lib/figure-sequences/types";
+import { isCompleteFigurePair } from "@/lib/figure-sequences/types";
+import { OPTION_LABELS } from "@/lib/math-equations/types";
 import { ExamQuestionView } from "./ExamQuestionView";
+
+function isExamItemAnswered(
+  q: ExamQuestionItem,
+  rawAnswer: string | undefined
+): boolean {
+  if (!rawAnswer) return false;
+  return q.kind === "figure-sequences" ? isCompleteFigurePair(rawAnswer) : true;
+}
 
 interface ExamRunnerProps {
   initialSession: ActiveExamSession;
@@ -93,7 +103,9 @@ export function ExamRunner({
 
   const currentQuestion = session.questions[session.currentIndex];
   const totalQuestions = session.questions.length;
-  const answeredCount = Object.keys(session.answers).length;
+  const answeredCount = session.questions.filter((q) =>
+    isExamItemAnswered(q, session.answers[q.id])
+  ).length;
   const unansweredCount = totalQuestions - answeredCount;
   const markedSet = new Set(session.markedIds);
   const markedCount = session.markedIds.length;
@@ -178,13 +190,16 @@ export function ExamRunner({
       }
 
       const key = e.key.toUpperCase();
-      if (key >= "A" && key <= "E") {
-        handleSelectAnswer(key);
-        return;
-      }
-      if (key >= "1" && key <= "5") {
-        handleSelectAnswer(OPTION_LABELS[Number(key) - 1]);
-        return;
+      const activeQ = sessionRef.current.questions[sessionRef.current.currentIndex];
+      if (activeQ && activeQ.kind !== "figure-sequences") {
+        if (key >= "A" && key <= "E") {
+          handleSelectAnswer(key);
+          return;
+        }
+        if (key >= "1" && key <= "5") {
+          handleSelectAnswer(OPTION_LABELS[Number(key) - 1]);
+          return;
+        }
       }
       if (e.key === "ArrowLeft") {
         e.preventDefault();
@@ -442,8 +457,8 @@ export function ExamRunner({
                 sec.startIndex,
                 sec.startIndex + sec.count
               );
-              const secAnswered = secQuestions.filter(
-                (q) => session.answers[q.id] !== undefined
+              const secAnswered = secQuestions.filter((q) =>
+                isExamItemAnswered(q, session.answers[q.id])
               ).length;
 
               return (
@@ -467,7 +482,10 @@ export function ExamRunner({
                     {secQuestions.map((q) => {
                       const idx = q.globalIndex;
                       const isCurrent = idx === session.currentIndex;
-                      const isAnswered = session.answers[q.id] !== undefined;
+                      const isAnswered = isExamItemAnswered(
+                        q,
+                        session.answers[q.id]
+                      );
                       const isMarked = markedSet.has(q.id);
 
                       let tileClass =

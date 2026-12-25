@@ -33,15 +33,14 @@ import {
   subscribeFigureSequencesStorage,
 } from "@/lib/figure-sequences/storage";
 import {
-  OPTION_LABELS,
   QUESTIONS_PER_SESSION,
+  formatFigurePairDisplay,
+  isCompleteFigurePair,
   type AnsweredFigureQuestion,
   type CompletedFigureSessionSummary,
   type Difficulty,
   type FigureSessionState,
-  type OptionLabel,
 } from "@/lib/figure-sequences/types";
-import { FigureSvg } from "./FigureSvg";
 import { ResultsSummary } from "./ResultsSummary";
 import { SequenceStrip } from "./SequenceStrip";
 
@@ -58,23 +57,23 @@ const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
   {
     id: "easy",
     title: "Easy",
-    tag: "Single rule",
+    tag: "1 figure · 4×4 matrix",
     description:
-      "Clear individual transformations: constant rotation, position hops, element count, or simple alternation.",
+      "Single figure following clear horizontal, vertical, diagonal bounce, perimeter walk, or rotation rules across 4 given + 2 missing matrices.",
   },
   {
     id: "medium",
     title: "Medium",
-    tag: "Coordinated rules",
+    tag: "2–3 figures · 4×4 matrix",
     description:
-      "Two simultaneous rules, accelerating steps, dual moving tokens, or interior missing positions.",
+      "Two to three non-overlapping figures combining independent movement tracks, rotations, and 2–3 color cycles.",
   },
   {
     id: "hard",
     title: "Hard",
-    tag: "Multi-transform",
+    tag: "3–4 figures · x + 1 steps",
     description:
-      "Combined rotation, movement, shading, and quantity cycles with near-miss distractors.",
+      "Dense 4×4 sequences combining x + 1 acceleration, multi-color cycles, reflections, and near-miss matrix distractors.",
   },
 ];
 
@@ -83,9 +82,7 @@ export function PracticeWorkspace() {
   const [selectedDifficulty, setSelectedDifficulty] =
     useState<Difficulty>("medium");
   const [session, setSession] = useState<FigureSessionState | null>(null);
-  const [selectedOption, setSelectedOption] = useState<OptionLabel | null>(
-    null
-  );
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [practiceMode, setPracticeMode] =
     useState<PracticeModeChoice>("untimed");
   const [timedMinutes, setTimedMinutes] = useState<number>(
@@ -190,7 +187,12 @@ export function PracticeWorkspace() {
   const isCurrentConfirmed = currentAnswerRecord !== null;
 
   const handleConfirmAnswer = useCallback(() => {
-    if (!session || !currentQuestion || !selectedOption || isCurrentConfirmed) {
+    if (
+      !session ||
+      !currentQuestion ||
+      !isCompleteFigurePair(selectedOption) ||
+      isCurrentConfirmed
+    ) {
       return;
     }
 
@@ -257,7 +259,7 @@ export function PracticeWorkspace() {
     clearFigureSequencesLocalData();
   }, []);
 
-  // Keyboard shortcuts during active session: A-E or 1-5 to select, Enter to confirm/advance
+  // Keyboard shortcut during active session: Enter to confirm (once both images selected) or advance
   useEffect(() => {
     if (phase !== "active") return;
 
@@ -273,21 +275,9 @@ export function PracticeWorkspace() {
         return;
       }
 
-      const key = e.key.toUpperCase();
-      if (!isCurrentConfirmed) {
-        if (key >= "A" && key <= "E") {
-          setSelectedOption(key as OptionLabel);
-          return;
-        }
-        if (key >= "1" && key <= "5") {
-          setSelectedOption(OPTION_LABELS[Number(key) - 1]);
-          return;
-        }
-      }
-
       if (e.key === "Enter") {
         if (target && target.tagName === "BUTTON") return;
-        if (!isCurrentConfirmed && selectedOption) {
+        if (!isCurrentConfirmed && isCompleteFigurePair(selectedOption)) {
           e.preventDefault();
           handleConfirmAnswer();
         } else if (isCurrentConfirmed) {
@@ -616,7 +606,7 @@ export function PracticeWorkspace() {
   const isLastQuestion = questionNumber === totalQuestions;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 animate-fade-in">
+    <div className="mx-auto w-full max-w-5xl space-y-6 animate-fade-in">
       {/* Top Session Progress Bar & Running Score */}
       <div className="rounded-xl border border-border bg-surface p-4 sm:px-6 sm:py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -666,88 +656,34 @@ export function PracticeWorkspace() {
       </div>
 
       {/* Sequence & Visual Options Workspace */}
-      <div className="rounded-xl border border-border-strong bg-surface p-5 sm:p-8">
-        <div className="mb-5 flex items-center justify-between text-xs text-muted">
-          <span>Identify the figure that completes the sequence.</span>
-          <span className="hidden sm:inline font-mono">
-            Position {currentQuestion.missingIndex + 1} of 5
+      <div className="rounded-xl border border-border-strong bg-surface p-5 sm:p-7">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span>
+            Choose the correct continuation matrix (1–3) for both{" "}
+            <strong className="font-semibold text-foreground">Image 1</strong>{" "}
+            and{" "}
+            <strong className="font-semibold text-foreground">Image 2</strong>.
+          </span>
+          <span className="font-mono">
+            4 given · 2 missing
           </span>
         </div>
 
         <SequenceStrip
           key={currentQuestion.id}
           sequence={currentQuestion.sequence}
-          missingIndex={currentQuestion.missingIndex}
+          targets={currentQuestion.targets}
+          image1Options={currentQuestion.image1Options}
+          image2Options={currentQuestion.image2Options}
+          selectedAnswer={
+            isCurrentConfirmed
+              ? currentAnswerRecord.selectedAnswer
+              : selectedOption
+          }
+          correctAnswer={currentQuestion.answer}
+          onSelectAnswer={(next) => setSelectedOption(next)}
           isConfirmed={isCurrentConfirmed}
-          isCorrect={currentAnswerRecord?.isCorrect ?? false}
         />
-
-        {/* Visual Answer Options */}
-        <div className="mt-8">
-          <p className="text-center text-xs font-medium uppercase tracking-wider text-muted">
-            Select the missing figure for ?
-          </p>
-
-          <div
-            role="radiogroup"
-            aria-label="Answer options"
-            className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3"
-          >
-            {OPTION_LABELS.map((label, idx) => {
-              const optionFig = currentQuestion.options[idx];
-              const isSelected = isCurrentConfirmed
-                ? currentAnswerRecord.selectedAnswer === label
-                : selectedOption === label;
-              const isCorrectOption = currentQuestion.answer === label;
-
-              let btnClass =
-                "border-border-strong bg-surface hover:border-accent hover:bg-accent-soft/25";
-              let badgeClass = "bg-surface-muted text-muted";
-
-              if (!isCurrentConfirmed) {
-                if (isSelected) {
-                  btnClass =
-                    "border-accent bg-accent-soft/45 ring-2 ring-accent";
-                  badgeClass = "bg-accent text-white";
-                }
-              } else {
-                if (isCorrectOption) {
-                  btnClass =
-                    "border-success bg-success-soft/45 ring-2 ring-success";
-                  badgeClass = "bg-success text-white";
-                } else if (isSelected && !currentAnswerRecord.isCorrect) {
-                  btnClass =
-                    "border-danger bg-danger-soft/45 ring-2 ring-danger";
-                  badgeClass = "bg-danger text-white";
-                } else {
-                  btnClass = "border-border bg-surface-muted/40 opacity-60";
-                }
-              }
-
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  role="radio"
-                  aria-label={`Option ${label}`}
-                  aria-checked={isSelected}
-                  disabled={isCurrentConfirmed}
-                  onClick={() => setSelectedOption(label)}
-                  className={`relative flex aspect-square flex-col items-center justify-center rounded-xl border p-2 pt-5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:p-2.5 sm:pt-6 ${
-                    isCurrentConfirmed ? "cursor-default" : "cursor-pointer"
-                  } ${btnClass}`}
-                >
-                  <span
-                    className={`absolute left-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center rounded font-mono text-[11px] font-semibold transition-colors ${badgeClass}`}
-                  >
-                    {label}
-                  </span>
-                  <FigureSvg figure={optionFig} className="h-full w-full" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Confirm / Immediate Feedback & Next Action */}
         <div className="mt-7 border-t border-border pt-6">
@@ -755,17 +691,18 @@ export function PracticeWorkspace() {
             <div className="flex flex-col items-center gap-3">
               <button
                 type="button"
-                disabled={selectedOption === null}
+                disabled={!isCompleteFigurePair(selectedOption)}
                 onClick={handleConfirmAnswer}
                 className="w-full max-w-md rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               >
-                {selectedOption
-                  ? `Confirm Answer (${selectedOption})`
-                  : "Select a figure to confirm"}
+                {isCompleteFigurePair(selectedOption)
+                  ? `Confirm Answer (${formatFigurePairDisplay(selectedOption)})`
+                  : selectedOption
+                  ? `Select remaining target (${formatFigurePairDisplay(selectedOption)})`
+                  : "Select Image 1 and Image 2 to confirm"}
               </button>
               <p className="hidden sm:block text-[11px] text-muted">
-                Keyboard: press <kbd className="font-mono">A–E</kbd> or{" "}
-                <kbd className="font-mono">1–5</kbd> to select,{" "}
+                Select one matrix under each <kbd className="font-mono">?</kbd>, then press{" "}
                 <kbd className="font-mono">Enter</kbd> to confirm
               </p>
             </div>
@@ -783,22 +720,24 @@ export function PracticeWorkspace() {
                 <p className="font-medium">
                   {currentAnswerRecord.isCorrect ? (
                     <>
-                      Correct — option{" "}
+                      Correct —{" "}
                       <span className="font-mono font-semibold">
-                        {currentQuestion.answer}
+                        {formatFigurePairDisplay(currentQuestion.answer)}
                       </span>{" "}
                       completes the sequence.
                     </>
                   ) : (
                     <>
-                      Incorrect — the correct figure is{" "}
+                      Incorrect — the correct answer is{" "}
                       <span className="font-mono font-semibold">
-                        {currentQuestion.answer}
+                        {formatFigurePairDisplay(currentQuestion.answer)}
                       </span>{" "}
                       <span className="font-normal">
                         (you selected{" "}
                         <span className="font-mono font-semibold">
-                          {currentAnswerRecord.selectedAnswer}
+                          {formatFigurePairDisplay(
+                            currentAnswerRecord.selectedAnswer
+                          )}
                         </span>
                         ).
                       </span>

@@ -4,11 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { getDifficultyLabel } from "@/lib/figure-sequences/storage";
 import {
-  OPTION_LABELS,
+  formatFigurePairDisplay,
   type AnsweredFigureQuestion,
   type Difficulty,
 } from "@/lib/figure-sequences/types";
-import { FigureSvg } from "./FigureSvg";
 import { SequenceStrip } from "./SequenceStrip";
 
 interface ResultsSummaryProps {
@@ -35,15 +34,9 @@ export function ResultsSummary({
   );
 
   const reviewedItem = answers[selectedReviewIdx];
-  const selectedOptIdx = reviewedItem
-    ? OPTION_LABELS.indexOf(reviewedItem.selectedAnswer)
-    : -1;
-  const correctOptIdx = reviewedItem
-    ? OPTION_LABELS.indexOf(reviewedItem.question.answer)
-    : -1;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 animate-fade-in">
+    <div className="mx-auto w-full max-w-5xl space-y-8 animate-fade-in">
       {/* Main Score Card */}
       <section className="rounded-xl border border-border-strong bg-surface p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
@@ -114,8 +107,8 @@ export function ResultsSummary({
               Question Review
             </h2>
             <p className="mt-0.5 text-xs text-muted">
-              Select any question number below to inspect the sequence, answer,
-              and underlying rule.
+              Select any question number below to inspect all 6 matrices, your
+              choices, and the underlying pattern rules.
             </p>
           </div>
 
@@ -150,71 +143,53 @@ export function ResultsSummary({
           </div>
 
           <div className="mt-6 space-y-5 border-t border-border pt-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold text-muted">
                 QUESTION {selectedReviewIdx + 1} OF {total}
               </span>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  reviewedItem.isCorrect
-                    ? "bg-success-soft text-success"
-                    : "bg-danger-soft text-danger"
-                }`}
-              >
-                {reviewedItem.isCorrect ? "Correct" : "Incorrect"}
-              </span>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-muted">
+                  Yours:{" "}
+                  <span className="font-mono font-semibold text-foreground">
+                    {formatFigurePairDisplay(reviewedItem.selectedAnswer)}
+                  </span>
+                </span>
+                <span className="text-muted">·</span>
+                <span className="text-muted">
+                  Correct:{" "}
+                  <span className="font-mono font-semibold text-success">
+                    {formatFigurePairDisplay(reviewedItem.question.answer)}
+                  </span>
+                </span>
+                <span
+                  className={`ml-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    reviewedItem.isCorrect
+                      ? "bg-success-soft text-success"
+                      : "bg-danger-soft text-danger"
+                  }`}
+                >
+                  {reviewedItem.isCorrect ? "Correct" : "Incorrect"}
+                </span>
+              </div>
             </div>
 
             <SequenceStrip
               sequence={reviewedItem.question.sequence}
-              missingIndex={reviewedItem.question.missingIndex}
+              targets={reviewedItem.question.targets}
+              image1Options={reviewedItem.question.image1Options}
+              image2Options={reviewedItem.question.image2Options}
+              selectedAnswer={reviewedItem.selectedAnswer}
+              correctAnswer={reviewedItem.question.answer}
               isConfirmed={true}
-              isCorrect={reviewedItem.isCorrect}
             />
 
-            <div className="grid gap-4 sm:grid-cols-12 sm:items-center">
-              <div className="flex items-center gap-3 sm:col-span-5">
-                {selectedOptIdx !== -1 && (
-                  <div className="flex flex-col items-center gap-1">
-                    <div
-                      className={`h-20 w-20 rounded-lg border-2 p-1.5 ${
-                        reviewedItem.isCorrect
-                          ? "border-success bg-success-soft/40"
-                          : "border-danger bg-danger-soft/40"
-                      }`}
-                    >
-                      <FigureSvg
-                        figure={reviewedItem.question.options[selectedOptIdx]}
-                      />
-                    </div>
-                    <span className="text-[11px] font-medium text-muted">
-                      Yours ({reviewedItem.selectedAnswer})
-                    </span>
-                  </div>
-                )}
-
-                {!reviewedItem.isCorrect && correctOptIdx !== -1 && (
-                  <div className="flex flex-col items-center gap-1">
-                    <div className="h-20 w-20 rounded-lg border-2 border-success bg-success-soft/40 p-1.5">
-                      <FigureSvg
-                        figure={reviewedItem.question.options[correctOptIdx]}
-                      />
-                    </div>
-                    <span className="text-[11px] font-medium text-success">
-                      Correct ({reviewedItem.question.answer})
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-lg border border-border bg-background p-4 sm:col-span-7">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  Pattern Rule
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-foreground">
-                  {reviewedItem.question.explanation}
-                </p>
-              </div>
+            <div className="rounded-lg border border-border bg-background p-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                Pattern Rule
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-foreground">
+                {reviewedItem.question.explanation}
+              </p>
             </div>
           </div>
         </section>

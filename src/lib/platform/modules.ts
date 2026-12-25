@@ -33,8 +33,8 @@ export const PLATFORM_MODULES: readonly PlatformModule[] = [
     status: "available",
     href: "/practice/figure-sequences",
     shortDescription:
-      "Identify geometric transformations, rotations, movement, shading, and pattern progressions across visual sequences.",
-    questionFormat: "5-Step Visual Sequence · 5 Options",
+      "Continue 4×4 coloured matrix sequences across 4 given frames by identifying both missing target matrices (Image 1 & Image 2).",
+    questionFormat: "4×4 Matrix Sequence · 2 Targets (3 Options Each)",
     sessionLengthLabel: "20 Questions · 3 Difficulty Levels",
   },
   {
@@ -45,8 +45,8 @@ export const PLATFORM_MODULES: readonly PlatformModule[] = [
     status: "available",
     href: "/practice/mathematical-equations",
     shortDescription:
-      "Solve systems of equations, substitution and elimination chains, and algebraic relationships across shared unknowns.",
-    questionFormat: "Symbolic & Numerical Systems · 5 Options",
+      "Solve coupled systems of equations with unknowns A–D (integers 1–20) using substitution and elimination.",
+    questionFormat: "Integer Systems (1–20) · 5 Options",
     sessionLengthLabel: "20 Questions · 3 Difficulty Levels",
   },
   {
@@ -77,7 +77,7 @@ export const UPCOMING_CAPABILITIES: readonly RoadmapCapability[] = [
   {
     title: "Complete Core + Subject Examination",
     description:
-      "Full end-to-end dMAT simulation pairing the 90-minute Core Module with the 90-minute Subject Module and inter-module break.",
+      "Full end-to-end dMAT simulation pairing the 90-minute Core Module with a 30-minute break and the 90-minute Subject Module.",
   },
   {
     title: "Cross-Attempt Analytics",

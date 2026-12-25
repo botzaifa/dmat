@@ -2,7 +2,7 @@
 
 export type PracticeModeChoice = "untimed" | "timed";
 
-const PRESET_DURATIONS = [10, 15, 20, 30] as const;
+const PRESET_DURATIONS = [10, 15, 20, 25, 30] as const;
 
 interface TimedModeControlsProps {
   mode: PracticeModeChoice;

@@ -20,25 +20,33 @@ function shuffleInPlace<T>(arr: T[]): T[] {
 
 function buildDistinctOptions(
   correctValue: number,
-  candidateDistractors: readonly number[]
+  candidateDistractors: readonly number[],
+  positiveIntegersOnly: boolean
 ): number[] {
   const seen = new Set<number>([correctValue]);
   const distractors: number[] = [];
 
   for (const val of candidateDistractors) {
     if (distractors.length >= 4) break;
-    if (Number.isInteger(val) && !seen.has(val)) {
+    if (
+      Number.isInteger(val) &&
+      (!positiveIntegersOnly || (val >= 1 && val <= 20)) &&
+      !seen.has(val)
+    ) {
       seen.add(val);
       distractors.push(val);
     }
   }
 
-  // Nearby fallback offsets if any candidate collided
-  const offsets = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+  // Nearby fallback offsets inside [1..20] when positiveIntegersOnly is true
+  const offsets = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8];
   for (const d of offsets) {
     if (distractors.length >= 4) break;
     const candidate = correctValue + d;
-    if (!seen.has(candidate)) {
+    if (
+      (!positiveIntegersOnly || (candidate >= 1 && candidate <= 20)) &&
+      !seen.has(candidate)
+    ) {
       seen.add(candidate);
       distractors.push(candidate);
     }
@@ -67,7 +75,11 @@ function buildVerifiedQuestion(
     return null;
   }
 
-  const options = buildDistinctOptions(built.correctValue, built.distractors);
+  const options = buildDistinctOptions(
+    built.correctValue,
+    built.distractors,
+    built.positiveIntegersOnly
+  );
   if (options.length !== 5 || new Set(options).size !== 5) {
     return null;
   }

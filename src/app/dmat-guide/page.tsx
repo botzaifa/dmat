@@ -116,7 +116,8 @@ export default function DmatGuidePage() {
                   Figure Sequences
                 </Link>{" "}
                 <span className="text-muted">
-                  — Visual rotation, movement, shading, and pattern rules.
+                  — 4 given + 2 missing 4×4 coloured matrices with movement,
+                  acceleration, rotation, and colour rules.
                 </span>
               </li>
               <li>
@@ -127,7 +128,8 @@ export default function DmatGuidePage() {
                   Mathematical Equations
                 </Link>{" "}
                 <span className="text-muted">
-                  — Algebraic substitution, elimination, and multi-step systems.
+                  — Integer systems (A–D from 1 to 20) solved by substitution
+                  and elimination.
                 </span>
               </li>
               <li>
@@ -138,7 +140,7 @@ export default function DmatGuidePage() {
                   Latin Squares
                 </Link>{" "}
                 <span className="text-muted">
-                  — 5×5 symbolic deduction with symbols A–E.
+                  — 5×5 symbolic deduction (A–E) with α–ε / 1–5 step paths.
                 </span>
               </li>
             </ul>
@@ -155,9 +157,11 @@ export default function DmatGuidePage() {
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               The Subject Module (for the Indian APS route, the General Academic
-              Module) carries an official 90-minute duration. Support for the
-              General Academic Module and full combined Core + Subject mock
-              examinations is planned for a future update.
+              Module) carries an official 90-minute duration after a 30-minute
+              break following the Core Module. Support for the General Academic
+              Module and full combined Core + Subject mock examinations is
+              planned for a future update. Note: during the official test, notes
+              are not permitted and guessing unanswered items is recommended.
             </p>
             <p className="mt-4 text-xs text-muted">
               Until then, you can build speed and accuracy across all three Core

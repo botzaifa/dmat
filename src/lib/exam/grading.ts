@@ -1,3 +1,4 @@
+import { isCompleteFigurePair } from "../figure-sequences/types";
 import { computeTimeTakenMs } from "./timer";
 import type {
   ActiveExamSession,
@@ -29,7 +30,10 @@ export function gradeExamSession(
   const markedSet = new Set(session.markedIds);
   const gradedQuestions: GradedExamQuestion[] = session.questions.map((q) => {
     const selectedAnswer = session.answers[q.id] ?? null;
-    const isAttempted = selectedAnswer !== null;
+    const isAttempted =
+      q.kind === "figure-sequences"
+        ? isCompleteFigurePair(selectedAnswer)
+        : selectedAnswer !== null;
     const isCorrect = isAttempted && selectedAnswer === q.correctAnswer;
     return {
       question: q,

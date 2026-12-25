@@ -2,6 +2,15 @@ export const SYMBOLS = ["A", "B", "C", "D", "E"] as const;
 
 export type LatinSymbol = (typeof SYMBOLS)[number];
 
+export const COLUMN_LABELS = ["α", "β", "γ", "δ", "ε"] as const;
+export const ROW_LABELS = ["1", "2", "3", "4", "5"] as const;
+
+export function formatCellCoordinate(row: number, col: number): string {
+  const colLabel = COLUMN_LABELS[col] ?? String(col + 1);
+  const rowLabel = ROW_LABELS[row] ?? String(row + 1);
+  return `${colLabel}${rowLabel}`;
+}
+
 export const GRID_SIZE = 5;
 
 export const QUESTIONS_PER_SESSION = 20;
@@ -15,8 +24,11 @@ export interface PuzzleAnalysis {
   initialTargetCandidates: number;
   wavesToTarget: number;
   cellsSolvedBeforeTarget: number;
+  deductionStepsToTarget: number;
   usedSubsets: boolean;
   solvedBy: DeductionMethod;
+  /** Ordered step-by-step deduction path leading to the '?' target cell */
+  steps: string[];
 }
 
 export interface LatinSquarePuzzle {

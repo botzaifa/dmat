@@ -57,23 +57,23 @@ const DIFFICULTY_OPTIONS: readonly DifficultyOption[] = [
   {
     id: "easy",
     title: "Easy",
-    tag: "1–2 steps",
+    tag: "2 variables (A, B)",
     description:
-      "Two-variable equations involving direct substitution, sum-difference pairs, ratios, and simple elimination.",
+      "Two-equation systems with repeated addition, multiplication, integer division, and two-step substitution in the 1–20 range.",
   },
   {
     id: "medium",
     title: "Medium",
-    tag: "Systems & chains",
+    tag: "3 variables (A–C)",
     description:
-      "Weighted 2×2 elimination, three-variable chains, cyclic sums, and structural linear combinations.",
+      "Three-equation systems combining ratios, division chains, products, and multi-term sums for A, B, and C (1–20).",
   },
   {
     id: "hard",
     title: "Hard",
-    tag: "Multi-step",
+    tag: "4 variables (A–D)",
     description:
-      "Full 3×3 systems, grouped division operations, factored quadratics, and coupled product-ratio equations.",
+      "Four-equation substitution systems requiring chained elimination across A, B, C, and D (1–20).",
   },
 ];
 
@@ -671,8 +671,9 @@ export function PracticeWorkspace() {
       {/* Equations & Answer Workspace */}
       <div className="rounded-xl border border-border-strong bg-surface p-5 sm:p-8">
         <div className="mb-5 flex items-center justify-between text-xs text-muted">
-          <span>Solve for the target expression using the equations below.</span>
+          <span>Determine the unknown integer value (1–20) from the equations below.</span>
           <span className="hidden sm:inline font-mono">
+            {currentQuestion.variables.length} variables ·{" "}
             {currentQuestion.equations.length} equations
           </span>
         </div>
