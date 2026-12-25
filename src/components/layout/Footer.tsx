@@ -92,10 +92,18 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/practice/subject-module"
+                  className="hover:text-foreground transition-colors"
+                >
+                  Subject Module
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/exam"
                   className="font-medium text-accent hover:underline"
                 >
-                  90-Min Core Mock Exam
+                  Mock Examinations
                 </Link>
               </li>
             </ul>

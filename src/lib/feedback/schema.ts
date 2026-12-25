@@ -6,7 +6,7 @@ export const FEEDBACK_TOPICS = [
   "Bug or question issue",
   "Missing feature or module",
   "General feedback",
-  "General Academic Module",
+  "Subject Module",
   "Other",
 ] as const;
 
@@ -33,6 +33,9 @@ export function resolveFeedbackTopic(raw?: string | null): FeedbackTopic | undef
   }
   if (trimmed === "missing" || trimmed === "feature") {
     return "Missing feature or module";
+  }
+  if (trimmed === "subject" || trimmed === "general academic module") {
+    return "Subject Module";
   }
   return FEEDBACK_TOPICS.find((t) => t.toLowerCase() === trimmed);
 }

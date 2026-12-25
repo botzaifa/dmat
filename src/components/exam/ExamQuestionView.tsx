@@ -7,9 +7,15 @@ import {
   EquationDisplay,
   MathFormula,
 } from "@/components/practice/math-equations/EquationDisplay";
+import { StimulusRenderer } from "@/components/practice/subject-module/StimulusRenderer";
+import { SubjectDiagramSvg } from "@/components/practice/subject-module/SubjectDiagramSvg";
 import type { ExamQuestionItem } from "@/lib/exam/types";
 import { SYMBOLS, formatCellCoordinate } from "@/lib/latin-squares/types";
 import { OPTION_LABELS } from "@/lib/math-equations/types";
+import {
+  SUBJECT_DISCIPLINE_LABELS,
+  SUBJECT_OPTION_LABELS,
+} from "@/lib/subject-module/types";
 
 interface ExamQuestionViewProps {
   question: ExamQuestionItem;
@@ -72,6 +78,143 @@ export function ExamQuestionView({
             </p>
           </div>
         )}
+      </div>
+    );
+  }
+
+  if (question.kind === "subject-module") {
+    const q = question.payload;
+    const unit = question.unit;
+
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <div className="flex items-center gap-2">
+            <span className="rounded border border-border bg-surface-muted px-2 py-0.5 font-medium text-foreground">
+              {q.tier === "basic" ? "Basic Task" : "Advanced Task"}
+            </span>
+            <span className="font-medium text-foreground">
+              {SUBJECT_DISCIPLINE_LABELS[q.discipline]}
+            </span>
+            <span>· {unit.topic}</span>
+          </div>
+          <span className="font-mono">Options a–d</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+          {/* Reference Stimulus Pane */}
+          <div className="rounded-lg border border-border bg-background p-4 sm:p-5 lg:col-span-6 lg:max-h-[540px] lg:overflow-y-auto">
+            <p className="mb-3 text-sm font-semibold text-foreground border-b border-border pb-2">
+              {unit.title}
+            </p>
+            <StimulusRenderer blocks={unit.stimulus} compact />
+          </div>
+
+          {/* Question & Options Pane */}
+          <div className="space-y-4 lg:col-span-6">
+            <p className="text-sm font-medium leading-relaxed text-foreground sm:text-base">
+              {q.prompt}
+            </p>
+
+            {q.extraBlocks && q.extraBlocks.length > 0 && (
+              <div className="rounded-lg border border-border bg-background p-3.5">
+                <StimulusRenderer blocks={q.extraBlocks} compact />
+              </div>
+            )}
+
+            <div
+              role="radiogroup"
+              aria-label="Answer options"
+              className={
+                q.optionDiagrams
+                  ? "grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                  : "space-y-2.5"
+              }
+            >
+              {SUBJECT_OPTION_LABELS.map((label, idx) => {
+                const optionText = q.options[idx];
+                const optionDiagram = q.optionDiagrams
+                  ? q.optionDiagrams[idx]
+                  : null;
+                const isSelected = selectedAnswer === label;
+                const isCorrectOption = q.answer === label;
+
+                let btnClass =
+                  "border-border-strong bg-background text-foreground hover:border-accent hover:bg-surface";
+                let badgeClass =
+                  "border-border-strong bg-surface text-foreground";
+
+                if (!revealSolution) {
+                  if (isSelected) {
+                    btnClass =
+                      "border-accent bg-accent-soft/75 text-foreground ring-1 ring-accent";
+                    badgeClass = "border-accent bg-accent text-white";
+                  }
+                } else {
+                  if (isCorrectOption) {
+                    btnClass =
+                      "border-success bg-success-soft text-foreground ring-1 ring-success";
+                    badgeClass = "border-success bg-success text-white";
+                  } else if (isSelected && !isCorrect) {
+                    btnClass =
+                      "border-danger bg-danger-soft text-foreground ring-1 ring-danger";
+                    badgeClass = "border-danger bg-danger text-white";
+                  } else {
+                    btnClass =
+                      "border-border bg-surface-muted/50 text-muted opacity-65";
+                    badgeClass = "border-border bg-surface text-muted";
+                  }
+                }
+
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    disabled={revealSolution}
+                    onClick={() => onSelectAnswer?.(label)}
+                    className={`flex w-full rounded-lg border p-3 text-left transition-all ${
+                      optionDiagram
+                        ? "flex-col items-stretch gap-2.5"
+                        : "items-start gap-3"
+                    } ${btnClass} ${
+                      revealSolution ? "cursor-default" : "cursor-pointer"
+                    } focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1`}
+                  >
+                    <div className="flex w-full items-start gap-2.5">
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded border font-mono text-xs font-bold ${badgeClass}`}
+                      >
+                        {label})
+                      </span>
+                      <span className="flex-1 pt-0.5 text-sm leading-snug">
+                        {optionText}
+                      </span>
+                    </div>
+
+                    {optionDiagram && (
+                      <div className="w-full rounded border border-border bg-surface p-2">
+                        <SubjectDiagramSvg spec={optionDiagram} />
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {revealSolution && (
+              <div className="rounded-lg border border-border bg-background p-4">
+                <p className="text-xs font-semibold text-foreground">
+                  Solution Explanation
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-foreground">
+                  {q.explanation}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     );
   }

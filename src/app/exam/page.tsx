@@ -9,13 +9,14 @@ import {
 } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Core Mock Exam",
+  title: "Mock Examinations",
   description:
-    "Take a 90-minute dMAT Core Module mock examination combining Figure Sequences, Mathematical Equations, and Latin Squares under one shared countdown timer.",
+    "Take a 90-minute dMAT Core Module mock exam, 90-minute Subject Module mock exam, or complete sequential dMAT exam simulation with the 30-minute break.",
   path: "/exam",
   keywords: [
     "dMAT mock exam",
     "dMAT Core Module",
+    "dMAT Subject Module mock",
     "90 minute dMAT test",
     "Digital Master Test simulator",
   ],
@@ -28,12 +29,12 @@ export default function ExamPage() {
         data={[
           buildBreadcrumbSchema([
             { name: "Overview", path: "/" },
-            { name: "Core Module Mock Examination", path: "/exam" },
+            { name: "dMAT Mock Examinations", path: "/exam" },
           ]),
           buildLearningResourceSchema({
-            name: "dMAT Core Module Mock Examination",
+            name: "dMAT Mock Examinations",
             description:
-              "90-minute examination simulation combining Figure Sequences, Mathematical Equations, and Latin Squares.",
+              "90-minute Core Module, 90-minute Subject Module, and Full dMAT exam simulation with a 30-minute break.",
             path: "/exam",
             learningResourceType: "Mock Examination",
           }),
@@ -50,15 +51,15 @@ export default function ExamPage() {
           id="exam-overview-heading"
           className="text-base font-semibold text-foreground"
         >
-          About the dMAT Core Module Mock Examination
+          About dMAT Mock Examinations
         </h2>
         <p className="mt-2 leading-relaxed">
-          The dMAT Core Module assesses analytical and quantitative reasoning
-          across three sections (Figure Sequences, Mathematical Equations, and
-          Latin Squares) within a single 90-minute examination window. In this
-          simulator, all three sections share one continuous countdown timer,
-          allowing you to move between questions, mark items for review, and
-          analyze section-wise accuracy after submission.
+          The Digital Master Test consists of a 90-minute Core Module (Figure
+          Sequences, Mathematical Equations, and Latin Squares) followed by a
+          30-minute break and a 90-minute Subject Module (Basic Tasks across 5
+          STEM fields plus major-specific Advanced Tasks). In this simulator,
+          you can take either 90-minute module independently or run the complete
+          sequential examination with persistent wall-clock timers.
         </p>
         <p className="mt-3 text-xs">
           Want to focus on one section first?{" "}
@@ -81,6 +82,13 @@ export default function ExamPage() {
             className="font-medium text-accent hover:underline"
           >
             Latin Squares
+          </Link>{" "}
+          ·{" "}
+          <Link
+            href="/practice/subject-module"
+            className="font-medium text-accent hover:underline"
+          >
+            Subject Module
           </Link>{" "}
           ·{" "}
           <Link

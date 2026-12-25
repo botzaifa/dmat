@@ -1,6 +1,9 @@
+import { SUBJECT_MOCK_QUESTION_COUNT } from "../subject-module/generator";
 import type { ExamModuleBlockBlueprint } from "./types";
 
 export const CORE_MOCK_DURATION_MINUTES = 90;
+export const SUBJECT_MOCK_DURATION_MINUTES = 90;
+export const CORE_TO_SUBJECT_BREAK_MINUTES = 30;
 export const DEFAULT_TIMED_PRACTICE_MINUTES = 25;
 
 export const CORE_MODULE_BLUEPRINT: ExamModuleBlockBlueprint = {
@@ -24,8 +27,20 @@ export const CORE_MODULE_BLUEPRINT: ExamModuleBlockBlueprint = {
       questionCount: 20,
     },
   ],
-  // Reserved for future full-exam integration with the 90-minute Subject Module
-  breakAfterMinutes: 30,
+  breakAfterMinutes: CORE_TO_SUBJECT_BREAK_MINUTES,
+};
+
+export const SUBJECT_MODULE_BLUEPRINT: ExamModuleBlockBlueprint = {
+  id: "subject",
+  title: "dMAT Subject Module Examination",
+  durationMinutes: SUBJECT_MOCK_DURATION_MINUTES,
+  sections: [
+    {
+      moduleId: "subject-module",
+      title: "Subject Module (Basic & Advanced Tasks)",
+      questionCount: SUBJECT_MOCK_QUESTION_COUNT,
+    },
+  ],
 };
 
 /**

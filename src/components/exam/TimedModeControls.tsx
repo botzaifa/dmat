@@ -9,6 +9,8 @@ interface TimedModeControlsProps {
   onModeChange: (mode: PracticeModeChoice) => void;
   durationMinutes: number;
   onDurationChange: (minutes: number) => void;
+  presets?: readonly number[];
+  durationNote?: string;
 }
 
 export function TimedModeControls({
@@ -16,6 +18,8 @@ export function TimedModeControls({
   onModeChange,
   durationMinutes,
   onDurationChange,
+  presets = PRESET_DURATIONS,
+  durationNote = "Choose a custom time limit for this 20-question drill (not an official dMAT section limit).",
 }: TimedModeControlsProps) {
   return (
     <div className="space-y-4">
@@ -77,10 +81,7 @@ export function TimedModeControls({
               <p className="text-sm font-semibold text-foreground">
                 Configure Practice Duration
               </p>
-              <p className="text-xs text-muted">
-                Choose a custom time limit for this 20-question drill (not an
-                official dMAT section limit).
-              </p>
+              <p className="text-xs text-muted">{durationNote}</p>
             </div>
             <span className="rounded bg-surface px-2.5 py-1 font-mono text-xs font-semibold text-accent border border-accent-border">
               {durationMinutes} min
@@ -88,7 +89,7 @@ export function TimedModeControls({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {PRESET_DURATIONS.map((mins) => (
+            {presets.map((mins) => (
               <button
                 key={mins}
                 type="button"

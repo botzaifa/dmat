@@ -19,11 +19,13 @@ const LANDING_ITEMS: readonly LandingItem[] = [
     title: mod.title,
     meta:
       mod.status === "available"
-        ? mod.id === "latin-squares"
-          ? "5×5 grid · 20 questions"
-          : mod.id === "figure-sequences"
+        ? mod.id === "figure-sequences"
           ? "4×4 matrices · 20 questions"
-          : "Integers 1–20 · 20 questions"
+          : mod.id === "mathematical-equations"
+          ? "Integers 1–20 · 20 questions"
+          : mod.id === "latin-squares"
+          ? "5×5 grid · 20 questions"
+          : "5 STEM fields · Basic & Advanced"
         : "Planned",
     description: mod.shortDescription,
     href: mod.href,

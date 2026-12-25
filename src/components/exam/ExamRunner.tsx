@@ -14,6 +14,7 @@ import type {
 } from "@/lib/exam/types";
 import { isCompleteFigurePair } from "@/lib/figure-sequences/types";
 import { OPTION_LABELS } from "@/lib/math-equations/types";
+import { SUBJECT_OPTION_LABELS } from "@/lib/subject-module/types";
 import { ExamQuestionView } from "./ExamQuestionView";
 
 function isExamItemAnswered(
@@ -191,7 +192,17 @@ export function ExamRunner({
 
       const key = e.key.toUpperCase();
       const activeQ = sessionRef.current.questions[sessionRef.current.currentIndex];
-      if (activeQ && activeQ.kind !== "figure-sequences") {
+      if (activeQ && activeQ.kind === "subject-module") {
+        const lower = e.key.toLowerCase();
+        if (lower === "a" || lower === "b" || lower === "c" || lower === "d") {
+          handleSelectAnswer(lower);
+          return;
+        }
+        if (key >= "1" && key <= "4") {
+          handleSelectAnswer(SUBJECT_OPTION_LABELS[Number(key) - 1]);
+          return;
+        }
+      } else if (activeQ && activeQ.kind !== "figure-sequences") {
         if (key >= "A" && key <= "E") {
           handleSelectAnswer(key);
           return;
@@ -241,7 +252,13 @@ export function ExamRunner({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-semibold text-accent">
-              {session.mode === "core_mock" ? "Mock Exam" : "Timed Practice"}
+              {session.mode === "core_mock"
+                ? "Core Mock Exam"
+                : session.mode === "subject_mock"
+                ? "Subject Mock Exam"
+                : session.mode === "full_exam"
+                ? "Full dMAT Exam"
+                : "Timed Practice"}
             </span>
             <span className="text-border-strong" aria-hidden="true">
               |
@@ -546,6 +563,10 @@ export function ExamRunner({
             >
               {session.mode === "core_mock"
                 ? "Submit Core Module Examination?"
+                : session.mode === "subject_mock"
+                ? "Submit Subject Module Examination?"
+                : session.mode === "full_exam"
+                ? "Submit Examination Block?"
                 : "Submit Timed Practice Session?"}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-muted">

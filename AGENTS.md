@@ -26,8 +26,8 @@ Context and engineering guidelines for working on **dMAT Practice** (built by Hu
 
 **dMAT Practice** is a free Next.js (App Router, Next.js 16.5.2, React 19, TypeScript strict, Tailwind CSS v4) web application for preparing for the Digital Master Test (dMAT).
 
-- All practice questions (Latin Squares, Figure Sequences, Mathematical Equations) are generated programmatically in the browser and mathematically verified.
-- Supports three study modes: **Untimed Practice** (immediate feedback + step-by-step solutions), **Timed Practice** (configurable countdown per module, 25 min default preset), and the **90-Minute Core Module Mock Examination** (60 questions across all 3 Core sections sharing one wall-clock countdown).
+- All practice questions (Figure Sequences, Mathematical Equations, Latin Squares, and Subject Module) are generated programmatically in the browser with mathematical verification and SVG diagram rendering.
+- Supports three study modes: **Untimed Practice** (immediate feedback + step-by-step solutions), **Timed Practice** (configurable countdown per module), and **Mock Examinations** (90-minute Core Module, 90-minute Subject Module, and Full dMAT Exam with 30-minute inter-module break).
 - No user accounts or database are used; active sessions, seen question signatures, and history persist in browser `localStorage`. Only `/api/feedback` touches the network (Resend API).
 
 ## Strict Copy, Title & Design Guidelines
@@ -40,7 +40,7 @@ Context and engineering guidelines for working on **dMAT Practice** (built by Hu
 3. **Avoid AI-template UI and verbose copy.**
    - Remove uppercase tracking-wider eyebrows everywhere across the site (no tiny uppercase label lines above headings, cards, form labels, or footer columns); use sentence-case hierarchy, font weight, subtle borders, or inline highlights instead.
    - Keep the homepage concise and low-text: short single-line hero subtext (no multi-line hero paragraphs), no `<dl>` hero stat strips, no 3-column "How it works" marketing grids, no duplicate mock-exam promo banners, and no `"Digital Master Test"` inside the visible homepage hero copy.
-   - Always keep module ordering consistent with the official dMAT sequence across navigation, footer, module list, and exam sections: **1. Figure Sequences**, **2. Mathematical Equations**, **3. Latin Squares**, **4. General Academic Module**.
+   - Always keep module ordering consistent with the official dMAT sequence across navigation, footer, module list, and exam sections: **1. Figure Sequences**, **2. Mathematical Equations**, **3. Latin Squares**, **4. Subject Module**.
    - Highlight the core guarantees prominently in the hero (`Completely free`, `No sign-up`, `Zero user data stored`) using direct, user-facing language.
    - Use compact `i` info buttons inside [ModuleGrid.tsx](file:///home/huzi/Code/personal/Exams/dMAT/src/components/landing/ModuleGrid.tsx) so optional module descriptions stay hidden until clicked.
    - Do not use pulsing/colored status-dot pills (`rounded-full` status chips), fake `"STEP 01"` labels, or filler buzzwords ("seamless", "effortless", "rigorous", "calm").
@@ -65,12 +65,13 @@ src/
 ├── app/
 │   ├── api/feedback/route.ts            # POST /api/feedback (honeypot + Resend email delivery)
 │   ├── dmat-guide/page.tsx              # Study guide & FAQ (`/dmat-guide`)
-│   ├── exam/page.tsx                    # 90-minute Core Mock Exam workspace (`/exam`)
+│   ├── exam/page.tsx                    # Core Mock, Subject Mock & Full dMAT Exam simulator (`/exam`)
 │   ├── feedback/page.tsx                # Feedback & bug report page (`/feedback`)
 │   ├── practice/
 │   │   ├── figure-sequences/page.tsx    # Figure Sequences practice (`/practice/figure-sequences`)
 │   │   ├── latin-squares/page.tsx       # Latin Squares practice (`/practice/latin-squares`)
-│   │   └── mathematical-equations/page.tsx # Mathematical Equations practice (`/practice/mathematical-equations`)
+│   │   ├── mathematical-equations/page.tsx # Mathematical Equations practice (`/practice/mathematical-equations`)
+│   │   └── subject-module/page.tsx      # Subject Module practice (`/practice/subject-module`)
 │   ├── privacy/page.tsx                 # Privacy Policy (`/privacy`)
 │   ├── terms/page.tsx                   # Terms & Conditions (`/terms`)
 │   ├── globals.css                      # Tailwind v4 theme variables & animation
@@ -84,21 +85,23 @@ src/
 ├── components/
 │   ├── exam/                            # ExamRunner, ExamQuestionView, ExamResults, MockExamWorkspace, ExamHistoryPanel, TimedModeControls
 │   ├── feedback/FeedbackForm.tsx        # Client form with query prefill (?topic=bug|feedback)
-│   ├── landing/                         # HeroPreviewGrid, ModuleGrid
+│   ├── landing/                         # HeroPreviewGrid (animated 4-module preview), ModuleGrid
 │   ├── layout/                          # Header, Footer
 │   ├── practice/
 │   │   ├── figure-sequences/            # FigureSvg (4x4 canvas), SequenceStrip, PracticeWorkspace, ResultsSummary
 │   │   ├── latin-squares/               # LatinSquareGrid (alpha-epsilon / 1-5), PracticeWorkspace, ResultsSummary
-│   │   └── math-equations/              # EquationDisplay, PracticeWorkspace, ResultsSummary
+│   │   ├── math-equations/              # EquationDisplay, PracticeWorkspace, ResultsSummary
+│   │   └── subject-module/              # StimulusRenderer, SubjectDiagramSvg, PracticeWorkspace, ResultsSummary
 │   └── seo/JsonLd.tsx                   # JSON-LD script injector
 └── lib/
-    ├── exam/                            # blueprint, wall-clock timer, generator, grading, localStorage, tests
+    ├── exam/                            # blueprint, wall-clock timer, Core/Subject/Full generator, grading, localStorage, tests
     ├── feedback/                        # validation schema, email template, tests
     ├── figure-sequences/                # 4x4 colored matrix rules (4 given + 2 missing, 3 options each), serializer, tests
     ├── latin-squares/                   # 5x5 A-E solver, causal step trace, generator, storage, tests
     ├── math-equations/                  # A-D in [1..20] AST, rule families, RREF + bounded verifier, tests
-    ├── platform/modules.ts              # Landing module directory & upcoming roadmap
-    └── seo/                             # site URL resolution, metadata helper, Schema.org builders
+    ├── platform/modules.ts              # Landing module directory (4 live modules)
+    ├── seo/                             # site URL resolution, metadata helper, Schema.org builders
+    └── subject-module/                  # 15 parameterized Basic + Advanced STEM task units across 5 disciplines, storage, tests
 ```
 
 ## Core Module Specifications & Invariants
@@ -123,12 +126,16 @@ src/
 - **Storage keys**: `dmat_fs_seen_signatures_v2`, `dmat_fs_session_history_v1`, `dmat_fs_active_session_v2`. Legacy v1 active sessions are safely ignored.
 
 ### 4. Examination Simulator & Timer (`src/lib/exam/`)
-- **Blueprint (`timer.ts`)**: `CORE_MOCK_DURATION_MINUTES = 90` shared across 3 sections x 20 questions (`60` total). `DEFAULT_TIMED_PRACTICE_MINUTES = 25` (nominal PDF subtest guidance, user-configurable). `breakAfterMinutes: 30` reserved for future Core + Subject exam integration.
-- **Wall-clock persistence**: Timers compute remaining time from `deadlineAt - Date.now()` so reloads and inactive tabs cannot drift. `ExamRunner` persists changes cleanly via `useCallback` rather than during render (`MockExamWorkspace` / `storage.ts`).
-- **Exam storage keys**: `dmat_exam_active_mock_v1`, `dmat_exam_active_timed_v1_<module>`, `dmat_exam_history_v1`, `dmat_exam_last_result_v1_<id>`.
+- **Blueprints (`timer.ts`)**: `CORE_MOCK_DURATION_MINUTES = 90` shared across 3 sections x 20 questions (`60` total). `SUBJECT_MOCK_DURATION_MINUTES = 90` (`~30` Subject Module questions with Basic Tasks before Advanced Tasks when combined). `CORE_TO_SUBJECT_BREAK_MINUTES = 30` between Core and Subject in Full dMAT Exam mode. `DEFAULT_TIMED_PRACTICE_MINUTES = 25`.
+- **Wall-clock persistence**: Timers compute remaining time from `deadlineAt - Date.now()` (including the 30-minute break clock) so reloads and inactive tabs cannot drift. `ExamRunner` persists changes cleanly via `useCallback` rather than during render (`MockExamWorkspace` / `storage.ts`).
+- **Exam storage keys**: `dmat_exam_active_mock_v1`, `dmat_exam_active_full_v1`, `dmat_exam_active_timed_v1_<module>`, `dmat_exam_history_v1`, `dmat_exam_last_result_v1_<id>`.
 
-### 5. Subject Module / General Academic Module (Future Work)
-- **Not yet implemented in code.** Complete reference from PDF pp. 33–136 is stored in [differentiation.md](differentiation.md) (90-minute Subject Module after a 30-minute break, passage/diagram stimulus + 4-option `a–d` questions).
+### 5. Subject Module (`src/lib/subject-module/`)
+- **Format (aligned with PDF pp. 6, 33-136)**: Stimulus-driven multi-question STEM units with split-pane stimulus + 4-option (`a-d`) answer cards and declarative SVG technical diagrams (`SubjectDiagramSvg.tsx`).
+- **Coverage**: 15 parameterized unit builders across 5 STEM disciplines (`chemistry`, `physics`, `computer-science`, `electrical-engineering`, `mechanical-engineering`) in 2 tiers:
+  - **Basic Tasks (5 units)**: Redox Reactions, The Electric Circuit, Datatypes, Fourier Series, Synthetic Materials.
+  - **Advanced Tasks (10 units)**: Acid-Base Chemistry, IR Spectroscopy, Oscillations and Waves, Solids and Lattice Structures, Combinational Logic, Linear Transformations & Matrices, Resistors in Series and Parallel, System Analysis (Nyquist / Pole-Zero / Control Loop), Mathematics II, Rankine Cycle.
+- **Storage keys**: `dmat_sm_seen_signatures_v1`, `dmat_sm_session_history_v1`, `dmat_sm_active_session_v1`.
 
 ## Environment Variables & Commands
 

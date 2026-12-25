@@ -8,6 +8,7 @@ export function Header() {
   const isLatinSquaresActive = pathname.startsWith("/practice/latin-squares");
   const isFigureSequencesActive = pathname.startsWith("/practice/figure-sequences");
   const isMathEquationsActive = pathname.startsWith("/practice/mathematical-equations");
+  const isSubjectModuleActive = pathname.startsWith("/practice/subject-module");
   const isExamActive = pathname.startsWith("/exam");
 
   return (
@@ -75,6 +76,17 @@ export function Header() {
             }`}
           >
             <span>Latin Squares</span>
+          </Link>
+          <Link
+            href="/practice/subject-module"
+            className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+              isSubjectModuleActive
+                ? "bg-accent text-white"
+                : "border border-border-strong bg-surface text-foreground hover:border-accent hover:text-accent"
+            }`}
+          >
+            <span className="xl:hidden">Subject</span>
+            <span className="hidden xl:inline">Subject Module</span>
           </Link>
           <Link
             href="/exam"

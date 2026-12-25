@@ -14,7 +14,25 @@ import {
   getSeenMathSignatures,
   recordSeenMathSignatures,
 } from "../math-equations/storage";
-import { CORE_MODULE_BLUEPRINT } from "./timer";
+import {
+  generateSubjectSessionData,
+  SUBJECT_MOCK_QUESTION_COUNT,
+} from "../subject-module/generator";
+import {
+  getSeenSubjectSignatures,
+  recordSeenSubjectSignatures,
+} from "../subject-module/storage";
+import {
+  SUBJECT_DISCIPLINE_LABELS,
+  type SubjectDisciplineFilter,
+  type SubjectTaskUnit,
+  type SubjectTierFilter,
+} from "../subject-module/types";
+import {
+  CORE_MODULE_BLUEPRINT,
+  SUBJECT_MOCK_DURATION_MINUTES,
+  SUBJECT_MODULE_BLUEPRINT,
+} from "./timer";
 import type {
   ActiveExamSession,
   ExamDifficultyChoice,
@@ -144,38 +162,100 @@ function generateSectionItems(
   return items;
 }
 
+function generateSubjectItems(params: {
+  tier: SubjectTierFilter;
+  discipline: SubjectDisciplineFilter;
+  sectionTitle: string;
+  count: number;
+  globalOffset: number;
+}): ExamQuestionItem[] {
+  const { tier, discipline, sectionTitle, count, globalOffset } = params;
+  const seen = getSeenSubjectSignatures();
+  const generated = generateSubjectSessionData({
+    tier,
+    discipline,
+    targetQuestionCount: count,
+    seenSignatures: seen,
+  });
+
+  const unitMap = new Map<string, SubjectTaskUnit>();
+  for (const u of generated.units) {
+    unitMap.set(u.id, u);
+  }
+
+  // Order Basic Tasks before Advanced Tasks when running Combined tier
+  const orderedQuestions =
+    tier === "mixed"
+      ? [
+          ...generated.questions.filter((q) => q.tier === "basic"),
+          ...generated.questions.filter((q) => q.tier === "advanced"),
+        ]
+      : generated.questions;
+
+  recordSeenSubjectSignatures(orderedQuestions.map((q) => q.signature));
+
+  return orderedQuestions.map((q, idx) => {
+    const unit = unitMap.get(q.unitId)!;
+    return {
+      kind: "subject-module",
+      id: `exam-sm-${globalOffset + idx}-${q.id}`,
+      sectionId: "subject-module",
+      sectionTitle,
+      globalIndex: globalOffset + idx,
+      sectionIndex: idx,
+      correctAnswer: q.answer,
+      payload: q,
+      unit,
+    };
+  });
+}
+
 const MODULE_TITLES: Record<ExamModuleId, string> = {
   "figure-sequences": "Figure Sequences",
   "mathematical-equations": "Mathematical Equations",
   "latin-squares": "Latin Squares",
+  "subject-module": "Subject Module",
 };
 
 /**
- * Creates a timed single-module practice session (20 questions, configurable duration).
+ * Creates a timed single-module practice session (configurable duration).
  */
 export function createTimedModuleSession(params: {
   moduleId: ExamModuleId;
   difficulty: Difficulty;
   durationMinutes: number;
   questionCount?: number;
+  subjectTier?: SubjectTierFilter;
+  subjectDiscipline?: SubjectDisciplineFilter;
   now?: number;
 }): ActiveExamSession {
   const {
     moduleId,
     difficulty,
     durationMinutes,
-    questionCount = 20,
+    questionCount = moduleId === "subject-module" ? 15 : 20,
+    subjectTier,
+    subjectDiscipline = "all",
     now = Date.now(),
   } = params;
 
   const title = MODULE_TITLES[moduleId];
-  const questions = generateSectionItems(
-    moduleId,
-    title,
-    difficulty,
-    questionCount,
-    0
-  );
+  const questions =
+    moduleId === "subject-module"
+      ? generateSubjectItems({
+          tier:
+            subjectTier ??
+            (difficulty === "easy"
+              ? "basic"
+              : difficulty === "hard"
+              ? "advanced"
+              : "mixed"),
+          discipline: subjectDiscipline,
+          sectionTitle: title,
+          count: questionCount,
+          globalOffset: 0,
+        })
+      : generateSectionItems(moduleId, title, difficulty, questionCount, 0);
   const durationMs = Math.max(1, Math.round(durationMinutes)) * 60 * 1000;
 
   return {
@@ -203,6 +283,62 @@ export function createTimedModuleSession(params: {
 }
 
 /**
+ * Creates a 90-minute Subject Module Mock Examination (Basic + Advanced STEM tasks).
+ */
+export function createSubjectMockExamSession(params?: {
+  tier?: SubjectTierFilter;
+  discipline?: SubjectDisciplineFilter;
+  questionCount?: number;
+  mode?: "subject_mock" | "full_exam";
+  title?: string;
+  now?: number;
+}): ActiveExamSession {
+  const tier = params?.tier ?? "mixed";
+  const discipline = params?.discipline ?? "all";
+  const questionCount = params?.questionCount ?? SUBJECT_MOCK_QUESTION_COUNT;
+  const now = params?.now ?? Date.now();
+  const durationMs = SUBJECT_MOCK_DURATION_MINUTES * 60 * 1000;
+  const sectionTitle =
+    discipline === "all"
+      ? SUBJECT_MODULE_BLUEPRINT.sections[0].title
+      : `Subject Module · ${SUBJECT_DISCIPLINE_LABELS[discipline]}`;
+
+  const questions = generateSubjectItems({
+    tier,
+    discipline,
+    sectionTitle,
+    count: questionCount,
+    globalOffset: 0,
+  });
+
+  const difficulty: ExamDifficultyChoice =
+    tier === "basic" ? "easy" : tier === "advanced" ? "hard" : "mixed";
+
+  return {
+    id: `mock-subject-${now}-${Math.random().toString(36).slice(2, 7)}`,
+    mode: params?.mode ?? "subject_mock",
+    title: params?.title ?? SUBJECT_MODULE_BLUEPRINT.title,
+    difficulty,
+    moduleId: "subject-module",
+    startedAt: now,
+    durationMs,
+    deadlineAt: now + durationMs,
+    sections: [
+      {
+        id: "subject-module",
+        title: sectionTitle,
+        startIndex: 0,
+        count: questions.length,
+      },
+    ],
+    questions,
+    currentIndex: 0,
+    answers: {},
+    markedIds: [],
+  };
+}
+
+/**
  * Creates a full 90-minute Core Module Mock Examination combining:
  * 1. Figure Sequences
  * 2. Mathematical Equations
@@ -211,6 +347,8 @@ export function createTimedModuleSession(params: {
  */
 export function createCoreMockExamSession(params?: {
   difficulty?: ExamDifficultyChoice;
+  mode?: "core_mock" | "full_exam";
+  title?: string;
   now?: number;
 }): ActiveExamSession {
   const difficulty = params?.difficulty ?? "mixed";
@@ -240,8 +378,8 @@ export function createCoreMockExamSession(params?: {
 
   return {
     id: `mock-core-${now}-${Math.random().toString(36).slice(2, 7)}`,
-    mode: "core_mock",
-    title: CORE_MODULE_BLUEPRINT.title,
+    mode: params?.mode ?? "core_mock",
+    title: params?.title ?? CORE_MODULE_BLUEPRINT.title,
     difficulty,
     startedAt: now,
     durationMs,

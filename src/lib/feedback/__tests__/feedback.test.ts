@@ -51,8 +51,8 @@ test("resolveFeedbackTopic maps shorthand and exact topic strings", () => {
   assert.equal(resolveFeedbackTopic("bug"), "Bug or question issue");
   assert.equal(resolveFeedbackTopic("missing"), "Missing feature or module");
   assert.equal(
-    resolveFeedbackTopic("general academic module"),
-    "General Academic Module"
+    resolveFeedbackTopic("subject module"),
+    "Subject Module"
   );
   assert.equal(resolveFeedbackTopic("unknown"), undefined);
 });

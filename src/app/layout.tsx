@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     "dMAT Latin Squares",
     "dMAT Mathematical Equations",
     "dMAT Core Module mock exam",
+    "dMAT Subject Module",
     "dMAT General Academic Module",
   ],
   openGraph: {

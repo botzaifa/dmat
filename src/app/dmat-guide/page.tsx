@@ -10,11 +10,11 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "dMAT Guide",
   description:
-    "Overview of the Digital Master Test (dMAT) Core Module, General Academic Module, practice question formats for Figure Sequences, Mathematical Equations, and Latin Squares, and study tips.",
+    "Overview of the Digital Master Test (dMAT) Core Module, Subject Module, practice question formats for Figure Sequences, Mathematical Equations, Latin Squares, and STEM tasks, and study tips.",
   path: "/dmat-guide",
   keywords: [
     "dMAT preparation",
-    "dMAT General Academic Module",
+    "dMAT Subject Module",
     "dMAT Core Module",
     "dMAT practice questions",
     "Digital Master Test guide",
@@ -28,9 +28,9 @@ const FAQ_ITEMS = [
       "The dMAT Core Module evaluates general analytical and quantitative reasoning across three sections: Figure Sequences, Mathematical Equations, and Latin Squares. The official Core Module has an overall duration of 90 minutes shared across its sections.",
   },
   {
-    question: "What is the dMAT General Academic Module?",
+    question: "What is the dMAT Subject Module?",
     answer:
-      "Alongside the Core Module, the Digital Master Test includes a 90-minute Subject Module (for the Indian APS route, this is the General Academic Module). On dMAT Practice, the General Academic Module is listed on the roadmap for an upcoming release so students can eventually practise both 90-minute modules together.",
+      "Alongside the 90-minute Core Module, the dMAT includes a 90-minute Subject Module taken after a 30-minute break. In the official preparatory materials, it covers multidisciplinary Basic Tasks and specialized Advanced Tasks across Chemistry, Physics, Computer Science, Electrical Engineering, and Mechanical Engineering with 4 answer options (a-d).",
   },
   {
     question: "Are the practice questions static or dynamically generated?",
@@ -143,33 +143,49 @@ export default function DmatGuidePage() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface/70 p-6">
+          <div className="rounded-xl border border-border-strong bg-surface p-6">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-foreground">
-                General Academic Module (Subject Module)
+                Subject Module
               </h3>
-              <span className="shrink-0 whitespace-nowrap font-mono text-xs font-medium text-muted">
-                90 min · Planned
+              <span className="shrink-0 whitespace-nowrap font-mono text-xs font-medium text-success">
+                90 min · Live
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              The Subject Module (for the Indian APS route, the General Academic
-              Module) carries an official 90-minute duration after a 30-minute
-              break following the Core Module. Support for the General Academic
-              Module and full combined Core + Subject mock examinations is
-              planned for a future update. Note: during the official test, notes
-              are not permitted and guessing unanswered items is recommended.
+              Assesses bachelor-level subject knowledge and scientific reading
+              across passage-plus-diagram tasks (options a-d), taken after a
+              30-minute break following the Core Module:
             </p>
-            <p className="mt-4 text-xs text-muted">
-              Until then, you can build speed and accuracy across all three Core
-              Module sections in the{" "}
-              <Link
-                href="/exam"
-                className="font-medium text-accent hover:underline"
-              >
-                Core Module Mock Examination
-              </Link>
-              .
+            <ul className="mt-3 space-y-2 text-sm">
+              <li>
+                <Link
+                  href="/practice/subject-module"
+                  className="font-medium text-accent hover:underline"
+                >
+                  Basic Tasks
+                </Link>{" "}
+                <span className="text-muted">
+                  : Foundational tasks across Chemistry, Physics, Computer
+                  Science, Electrical Engineering, and Mechanical Engineering.
+                </span>
+              </li>
+              <li>
+                <Link
+                  href="/practice/subject-module"
+                  className="font-medium text-accent hover:underline"
+                >
+                  Advanced Tasks
+                </Link>{" "}
+                <span className="text-muted">
+                  : Specialized tasks per chosen discipline, including circuits,
+                  spectroscopy, logic gates, eigenvalues, and thermodynamics.
+                </span>
+              </li>
+            </ul>
+            <p className="mt-3 text-xs text-muted">
+              Note: during the official exam, written notes are not permitted
+              and unanswered questions should be guessed.
             </p>
           </div>
         </div>

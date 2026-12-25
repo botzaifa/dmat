@@ -11,13 +11,25 @@ import type {
   MathEquationQuestion,
   OptionLabel as MathOptionLabel,
 } from "../math-equations/types";
+import type {
+  SubjectDisciplineFilter,
+  SubjectOptionLabel,
+  SubjectQuestion,
+  SubjectTaskUnit,
+  SubjectTierFilter,
+} from "../subject-module/types";
 
 export type ExamModuleId =
   | "figure-sequences"
   | "mathematical-equations"
-  | "latin-squares";
+  | "latin-squares"
+  | "subject-module";
 
-export type ExamMode = "timed_module" | "core_mock";
+export type ExamMode =
+  | "timed_module"
+  | "core_mock"
+  | "subject_mock"
+  | "full_exam";
 
 export type ExamDifficultyChoice = Difficulty | "mixed";
 
@@ -51,6 +63,17 @@ export type ExamQuestionItem =
       sectionIndex: number;
       correctAnswer: LatinSymbol;
       payload: LatinSquarePuzzle;
+    }
+  | {
+      kind: "subject-module";
+      id: string;
+      sectionId: "subject-module";
+      sectionTitle: string;
+      globalIndex: number;
+      sectionIndex: number;
+      correctAnswer: SubjectOptionLabel;
+      payload: SubjectQuestion;
+      unit: SubjectTaskUnit;
     };
 
 export interface ExamSectionMeta {
@@ -62,8 +85,8 @@ export interface ExamSectionMeta {
 
 /**
  * Extensible blueprint supporting single-module timed practice, the 90-minute
- * Core Module mock examination, and future Subject Module (General Academic)
- * blocks with an optional break between modules.
+ * Core Module mock examination, the 90-minute Subject Module mock examination,
+ * and the sequential Full dMAT examination with a 30-minute break.
  */
 export interface ExamModuleBlockBlueprint {
   id: "core" | "subject";
@@ -152,4 +175,15 @@ export interface ExamHistorySummary {
   unansweredCount: number;
   accuracy: number;
   sectionPerformance: SectionPerformance[];
+}
+
+export interface FullExamFlowState {
+  id: string;
+  stage: "core" | "break" | "subject";
+  coreDifficulty: ExamDifficultyChoice;
+  subjectTier: SubjectTierFilter;
+  subjectDiscipline: SubjectDisciplineFilter;
+  coreResult: CompletedExamResult | null;
+  breakStartedAt: number | null;
+  breakDeadlineAt: number | null;
 }

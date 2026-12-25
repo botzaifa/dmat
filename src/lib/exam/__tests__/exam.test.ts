@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createCoreMockExamSession,
+  createSubjectMockExamSession,
   createTimedModuleSession,
 } from "../generator";
 import { gradeExamSession, toHistorySummary } from "../grading";
@@ -12,6 +13,7 @@ import {
   formatElapsedReadable,
   getRemainingMs,
   isSessionExpired,
+  SUBJECT_MOCK_DURATION_MINUTES,
 } from "../timer";
 
 test("wall-clock timer calculations are accurate and clamp properly", () => {
@@ -140,4 +142,45 @@ test("gradeExamSession computes overall, section-wise, and auto-submit results a
   const summary = toHistorySummary(result);
   assert.equal(summary.correctCount, 10);
   assert.equal(summary.sectionPerformance.length, 3);
+});
+
+test("createTimedModuleSession and createSubjectMockExamSession support Subject Module", () => {
+  const now = 1_700_000_000_000;
+  const timedSubject = createTimedModuleSession({
+    moduleId: "subject-module",
+    difficulty: "medium",
+    durationMinutes: 45,
+    subjectTier: "mixed",
+    subjectDiscipline: "all",
+    now,
+  });
+  assert.equal(timedSubject.mode, "timed_module");
+  assert.equal(timedSubject.moduleId, "subject-module");
+  assert.equal(timedSubject.durationMs, 45 * 60 * 1000);
+  assert.ok(timedSubject.questions.length >= 12);
+  for (const q of timedSubject.questions) {
+    assert.equal(q.kind, "subject-module");
+    assert.ok(["a", "b", "c", "d"].includes(q.correctAnswer));
+  }
+
+  const subjectMock = createSubjectMockExamSession({
+    tier: "mixed",
+    discipline: "all",
+    now,
+  });
+  assert.equal(subjectMock.mode, "subject_mock");
+  assert.equal(subjectMock.durationMs, SUBJECT_MOCK_DURATION_MINUTES * 60 * 1000);
+  assert.equal(subjectMock.deadlineAt, now + 90 * 60 * 1000);
+  assert.ok(subjectMock.questions.length >= 25);
+
+  // Basic tasks should appear before Advanced tasks when mixed
+  let seenAdvanced = false;
+  for (const q of subjectMock.questions) {
+    assert.equal(q.kind, "subject-module");
+    if (q.payload.tier === "advanced") {
+      seenAdvanced = true;
+    } else if (seenAdvanced) {
+      assert.fail("Expected Basic Tasks to appear before Advanced Tasks in mixed mock");
+    }
+  }
 });

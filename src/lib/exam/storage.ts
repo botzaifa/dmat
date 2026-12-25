@@ -4,10 +4,12 @@ import type {
   ExamDifficultyChoice,
   ExamHistorySummary,
   ExamModuleId,
+  FullExamFlowState,
 } from "./types";
 
 const KEYS = {
   activeMockExam: "dmat_exam_active_mock_v1",
+  activeFullExam: "dmat_exam_active_full_v1",
   activeTimedModulePrefix: "dmat_exam_active_timed_v1_",
   examHistory: "dmat_exam_history_v1",
   lastResultPrefix: "dmat_exam_last_result_v1_",
@@ -17,12 +19,14 @@ const MAX_HISTORY_ENTRIES = 60;
 
 export interface ExamStorageSnapshot {
   activeMockExam: ActiveExamSession | null;
+  activeFullExam: FullExamFlowState | null;
   activeTimedByModule: Partial<Record<ExamModuleId, ActiveExamSession>>;
   history: ExamHistorySummary[];
 }
 
 const SERVER_SNAPSHOT: ExamStorageSnapshot = {
   activeMockExam: null,
+  activeFullExam: null,
   activeTimedByModule: {},
   history: [],
 };
@@ -108,6 +112,33 @@ export function saveActiveMockExamSession(
     safeRemove(KEYS.activeMockExam);
   } else {
     safeWriteJson(KEYS.activeMockExam, session);
+  }
+  emitStorageChange();
+}
+
+export function getActiveFullExamFlow(): FullExamFlowState | null {
+  const f = safeReadJson<unknown>(KEYS.activeFullExam, null);
+  if (!f || typeof f !== "object") return null;
+  const flow = f as FullExamFlowState;
+  if (
+    typeof flow.id !== "string" ||
+    (flow.stage !== "core" &&
+      flow.stage !== "break" &&
+      flow.stage !== "subject")
+  ) {
+    return null;
+  }
+  return flow;
+}
+
+export function saveActiveFullExamFlow(
+  flow: FullExamFlowState | null
+): void {
+  if (!isBrowser()) return;
+  if (flow === null) {
+    safeRemove(KEYS.activeFullExam);
+  } else {
+    safeWriteJson(KEYS.activeFullExam, flow);
   }
   emitStorageChange();
 }
@@ -204,6 +235,7 @@ export function getExamStorageSnapshot(): ExamStorageSnapshot {
     "figure-sequences",
     "mathematical-equations",
     "latin-squares",
+    "subject-module",
   ];
   for (const mod of modules) {
     const s = getActiveTimedSession(mod);
@@ -212,6 +244,7 @@ export function getExamStorageSnapshot(): ExamStorageSnapshot {
 
   cachedSnapshot = {
     activeMockExam: getActiveMockExamSession(),
+    activeFullExam: getActiveFullExamFlow(),
     activeTimedByModule,
     history: getExamHistory(),
   };

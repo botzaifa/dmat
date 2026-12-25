@@ -2,7 +2,7 @@
 
 > Reference document comparing the current **dMAT Practice** codebase against the official **Digital Master Test (dMAT) Preparatory Materials** (`public/dMAT_Preparatoy-Materials.pdf`, dated `18.02.2025`, 137 pages).
 >
-> **Scope policy:** Sections A–D define the phased alignment changes to be implemented one by one in the Core Module and Exam Runner. **Section E** stores the full **Subject Module / General Academic Module** specification from the PDF for future implementation and is **not** implemented in this cycle.
+> **Implementation status:** All four Core Module sections (Latin Squares, Mathematical Equations, Figure Sequences, Exam Blueprint) AND Section E (**Subject Module**, implemented in `src/lib/subject-module/`, `/practice/subject-module`, and `/exam` with Core/Subject/Full modes) are now implemented.
 
 ---
 
@@ -200,10 +200,10 @@
 
 ---
 
-## 4. Section E: Subject Module / General Academic Module Specification (Archive for Future Implementation — DO NOT IMPLEMENT NOW)
+## 4. Section E: Subject Module Specification (Implemented)
 
 > Source: `public/dMAT_Preparatoy-Materials.pdf` pages 3, 6, and 33–136.
-> Retained here so future implementation requires no re-parsing of the 137-page PDF.
+> Implemented under `src/lib/subject-module/`, `src/components/practice/subject-module/`, `/practice/subject-module`, and `/exam`.
 
 ### E.1 Overview & Exam Placement
 - **Exam Position:** Taken **after** the 90-minute Core Module and a **30-minute break**.
