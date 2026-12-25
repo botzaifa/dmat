@@ -21,7 +21,7 @@ export default function OpenGraphImage() {
           backgroundColor: "#f8f8f6",
           padding: "64px 72px",
           fontFamily: "sans-serif",
-          borderTop: "10px solid #1d3b8b",
+          borderTop: "10px solid #9e005d",
         }}
       >
         {/* Top Brand Row */}
@@ -67,7 +67,7 @@ export default function OpenGraphImage() {
               style={{
                 width: "16px",
                 height: "16px",
-                backgroundColor: "#1d3b8b",
+                backgroundColor: "#9e005d",
                 borderRadius: "3px",
               }}
             />
