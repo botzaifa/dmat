@@ -75,7 +75,10 @@ src/
 │   ├── privacy/page.tsx                 # Privacy Policy (`/privacy`)
 │   ├── terms/page.tsx                   # Terms & Conditions (`/terms`)
 │   ├── globals.css                      # Tailwind v4 theme variables & animation
-│   ├── icon.svg                         # 2x2 brand favicon (#9e005d)
+│   ├── icon.svg                         # 48x48 2x2 brand favicon (#9e005d)
+│   ├── icon.png                         # 192x192 PNG favicon for Google Search & browsers
+│   ├── apple-icon.png                   # 180x180 Apple touch icon
+│   ├── favicon.ico                      # Multi-size ICO (16/32/48) matching brand mark
 │   ├── layout.tsx                       # Root layout, Geist fonts, metadata template
 │   ├── opengraph-image.tsx              # Dynamic OG social image (1200x630)
 │   ├── twitter-image.tsx                # Re-exports opengraph-image
@@ -86,7 +89,7 @@ src/
 │   ├── exam/                            # ExamRunner, ExamQuestionView, ExamResults, MockExamWorkspace, ExamHistoryPanel, TimedModeControls
 │   ├── feedback/FeedbackForm.tsx        # Client form with query prefill (?topic=bug|feedback)
 │   ├── landing/                         # HeroPreviewGrid (animated 4-module preview), ModuleGrid
-│   ├── layout/                          # Header, Footer
+│   ├── layout/                          # Header (desktop nav + mobile burger menu), Footer
 │   ├── practice/
 │   │   ├── figure-sequences/            # FigureSvg (4x4 canvas), SequenceStrip, PracticeWorkspace, ResultsSummary
 │   │   ├── latin-squares/               # LatinSquareGrid (alpha-epsilon / 1-5), PracticeWorkspace, ResultsSummary
