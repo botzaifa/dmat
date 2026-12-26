@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms & Conditions",
   description:
-    "Terms of use, independent educational disclaimer, acceptable use guidelines, and service limitations for dMAT Practice.",
+    "Terms of use, independent educational disclaimer, acceptable use guidelines, and service limitations for the dMAT Practice web and mobile applications.",
   path: "/terms",
 });
 
@@ -37,7 +37,7 @@ export default function TermsPage() {
           Terms &amp; Conditions
         </h1>
         <p className="mt-3 text-sm text-muted">
-          Last updated: December 18, 2026
+          Last updated: December 26, 2026
         </p>
       </header>
 
@@ -47,12 +47,13 @@ export default function TermsPage() {
             1. Acceptance of Terms
           </h2>
           <p>
-            By accessing or using{" "}
+            By accessing or using the{" "}
             <strong className="font-medium text-foreground">
               dMAT Practice
-            </strong>
-            , you agree to these Terms &amp; Conditions. If you do not agree
-            with any part of these terms, please discontinue use of the website.
+            </strong>{" "}
+            website or iOS and Android mobile applications, you agree to these
+            Terms &amp; Conditions. If you do not agree with any part of these
+            terms, please discontinue use of the service.
           </p>
         </section>
 
@@ -105,7 +106,7 @@ export default function TermsPage() {
             </li>
             <li>
               Attempt to bypass security controls or disrupt normal operation of
-              the site.
+              the website, mobile application, or feedback endpoints.
             </li>
           </ul>
         </section>
@@ -115,10 +116,11 @@ export default function TermsPage() {
             4. Local Data &amp; Availability
           </h2>
           <p>
-            Practice progress and session timers rely on your browser&apos;s
-            local storage and client clock. Clearing browser storage, switching
-            devices, or using private browsing windows may reset saved sessions
-            and score history.
+            Practice progress and session timers rely on your device&apos;s
+            local storage (browser storage on web or local app preferences on
+            iOS and Android) and device clock. Clearing browser storage,
+            uninstalling the mobile app, switching devices, or using private
+            browsing windows may reset saved sessions and score history.
           </p>
         </section>
 

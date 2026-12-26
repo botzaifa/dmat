@@ -8,7 +8,7 @@ import { buildBreadcrumbSchema } from "@/lib/seo/structured-data";
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
-    "How dMAT Practice handles browser-local storage, feedback submissions, and hosting data with zero accounts or tracking cookies.",
+    "How dMAT Practice handles on-device storage across the web app and iOS/Android mobile apps, feedback submissions, and hosting data with zero accounts or tracking cookies.",
   path: "/privacy",
 });
 
@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy
         </h1>
         <p className="mt-3 text-sm text-muted">
-          Last updated: December 18, 2026
+          Last updated: December 26, 2026
         </p>
       </header>
 
@@ -48,7 +48,9 @@ export default function PrivacyPolicyPage() {
             <strong className="font-medium text-foreground">
               dMAT Practice
             </strong>{" "}
-            is an independent web application built by Huzaifa Khan (
+            is an independent study platform (available as a web application
+            and as an iOS and Android mobile application) built by Huzaifa Khan
+            (
             <a
               href="https://botzaifa.com"
               target="_blank"
@@ -65,22 +67,24 @@ export default function PrivacyPolicyPage() {
 
         <section className="space-y-2.5">
           <h2 className="text-base font-semibold text-foreground">
-            2. Browser-Local Storage
+            2. On-Device Local Storage (Web &amp; Mobile Apps)
           </h2>
           <p>
             Your practice sessions, timed drills, mock examination state,
             countdown deadlines, seen question signatures, and score history are
-            stored strictly locally inside your own web browser via{" "}
+            stored strictly locally on your device: inside browser{" "}
             <code className="rounded bg-surface-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
               localStorage
-            </code>
-            .
+            </code>{" "}
+            on the web, or inside local app preferences (SharedPreferences /
+            UserDefaults) in the iOS and Android mobile apps.
           </p>
           <p>
-            This data stays on your device and is never uploaded to or stored in
-            any database controlled by us. You can delete it at any time using
-            the in-app clear-history buttons or by clearing site data in your
-            browser settings.
+            This data stays on your device, is processed offline without any
+            user database or analytics SDK, and is never uploaded to us. You can
+            delete it at any time using the in-app clear-history buttons,
+            clearing site data in your browser settings, or uninstalling the
+            mobile application.
           </p>
         </section>
 
@@ -92,10 +96,11 @@ export default function PrivacyPolicyPage() {
             If you choose to submit a message through the{" "}
             <Link href="/feedback" className="text-accent hover:underline">
               Feedback page
-            </Link>
-            , we process the information you voluntarily provide (your name,
-            email address, selected topic, and message) solely to read your
-            feedback and reply to you.
+            </Link>{" "}
+            (on the website or from the Feedback screen in the mobile app), we
+            process the information you voluntarily provide (your name, email
+            address, selected topic, and message) solely to read your feedback
+            and reply to you.
           </p>
           <p>
             Feedback submissions are sent via HTTPS to our email delivery
@@ -113,14 +118,17 @@ export default function PrivacyPolicyPage() {
 
         <section className="space-y-2.5">
           <h2 className="text-base font-semibold text-foreground">
-            4. Cookies &amp; Hosting Infrastructure
+            4. Cookies, App Permissions &amp; Hosting Infrastructure
           </h2>
           <p>
             dMAT Practice does not set advertising, cross-site tracking, or
-            user-profiling cookies. The website is hosted on Vercel, which may
-            process standard technical request logs (such as IP address, browser
-            user agent, and requested URL) temporarily to operate, secure, and
-            deliver the service reliably.
+            user-profiling cookies, and the mobile app includes no advertising or
+            behavioral tracking SDKs. Network access on mobile is used solely
+            when you explicitly submit the Feedback form or open external links
+            in your device browser. The web platform and feedback API are hosted
+            on Vercel, which may process standard technical request logs (such
+            as IP address, user agent, and requested URL) temporarily to operate,
+            secure, and deliver the service reliably.
           </p>
         </section>
 
@@ -129,7 +137,7 @@ export default function PrivacyPolicyPage() {
             5. External Links
           </h2>
           <p>
-            The footer and contact sections include links to external websites
+            The website and mobile app include links to external websites
             (such as{" "}
             <a
               href="https://botzaifa.com"

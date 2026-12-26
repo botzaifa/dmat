@@ -72,8 +72,8 @@ src/
 │   │   ├── latin-squares/page.tsx       # Latin Squares practice (`/practice/latin-squares`)
 │   │   ├── mathematical-equations/page.tsx # Mathematical Equations practice (`/practice/mathematical-equations`)
 │   │   └── subject-module/page.tsx      # Subject Module practice (`/practice/subject-module`)
-│   ├── privacy/page.tsx                 # Privacy Policy (`/privacy`)
-│   ├── terms/page.tsx                   # Terms & Conditions (`/terms`)
+│   ├── privacy/page.tsx                 # Privacy Policy (`/privacy`, covers web & mobile apps)
+│   ├── terms/page.tsx                   # Terms & Conditions (`/terms`, covers web & mobile apps)
 │   ├── globals.css                      # Tailwind v4 theme variables & animation
 │   ├── icon.svg                         # 48x48 2x2 brand favicon (#9e005d)
 │   ├── icon.png                         # 192x192 PNG favicon for Google Search & browsers
