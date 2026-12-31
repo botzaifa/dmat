@@ -157,6 +157,7 @@ export function ResultsSummary({
                 isConfirmed={true}
                 isCorrect={reviewedItem.isCorrect}
                 size="compact"
+                showSolutionSteps={true}
                 showFullSolution={showFullSolution}
               />
             </div>

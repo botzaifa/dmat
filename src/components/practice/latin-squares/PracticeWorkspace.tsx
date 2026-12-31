@@ -94,6 +94,7 @@ export function PracticeWorkspace() {
   const [timedResult, setTimedResult] = useState<CompletedExamResult | null>(
     null
   );
+  const [showSolutionSteps, setShowSolutionSteps] = useState(true);
 
   const {
     history,
@@ -688,6 +689,7 @@ export function PracticeWorkspace() {
             puzzle={currentPuzzle}
             isConfirmed={isCurrentConfirmed}
             isCorrect={currentAnswerRecord?.isCorrect ?? false}
+            showSolutionSteps={isCurrentConfirmed && showSolutionSteps}
           />
 
           {/* Answer Options (vertical column beside grid on desktop, 5-across on mobile) */}
@@ -833,9 +835,22 @@ export function PracticeWorkspace() {
               {currentPuzzle.analysis.steps &&
                 currentPuzzle.analysis.steps.length > 0 && (
                   <div className="rounded-lg border border-border bg-background p-4 text-sm">
-                    <p className="text-xs font-semibold text-foreground">
-                      Solution Path
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-foreground">
+                        Solution Path
+                      </p>
+                      <label className="inline-flex items-center gap-2 text-xs font-medium text-muted cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          checked={showSolutionSteps}
+                          onChange={(e) =>
+                            setShowSolutionSteps(e.target.checked)
+                          }
+                          className="h-3.5 w-3.5 rounded border-border-strong accent-accent"
+                        />
+                        Fill solution steps in grid
+                      </label>
+                    </div>
                     <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-foreground">
                       {currentPuzzle.analysis.steps.map((step, idx) => (
                         <li key={idx} className="leading-relaxed">

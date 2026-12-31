@@ -347,6 +347,7 @@ export function ExamQuestionView({
           puzzle={puzzle}
           isConfirmed={revealSolution}
           isCorrect={isCorrect}
+          showSolutionSteps={revealSolution}
           showFullSolution={revealSolution && showFullLatinSolution}
         />
 

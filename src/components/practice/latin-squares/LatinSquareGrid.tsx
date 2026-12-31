@@ -1,6 +1,7 @@
 import {
   COLUMN_LABELS,
   ROW_LABELS,
+  extractSolutionStepCoordinates,
   formatCellCoordinate,
   type LatinSquarePuzzle,
   type LatinSymbol,
@@ -14,6 +15,8 @@ interface LatinSquareGridProps {
   isCorrect?: boolean;
   /** Optional compact sizing for question review */
   size?: "default" | "compact";
+  /** Fill only cells mentioned in puzzle.analysis.steps */
+  showSolutionSteps?: boolean;
   /** Optional full-grid solution reveal in review mode */
   showFullSolution?: boolean;
   /** Show official α–ε and 1–5 coordinate labels (default true) */
@@ -25,9 +28,14 @@ export function LatinSquareGrid({
   isConfirmed = false,
   isCorrect = false,
   size = "default",
+  showSolutionSteps = false,
   showFullSolution = false,
   showCoordinates = true,
 }: LatinSquareGridProps) {
+  const stepCoords =
+    showSolutionSteps && !showFullSolution
+      ? extractSolutionStepCoordinates(puzzle.analysis.steps ?? [])
+      : null;
   const cellDimensions =
     size === "compact"
       ? "h-10 w-10 text-sm sm:h-11 sm:w-11 sm:text-base"
@@ -82,23 +90,25 @@ export function LatinSquareGrid({
               let cellClass = "bg-surface-muted/55 text-transparent";
               let displayValue = "";
 
+              const isStepCell = stepCoords !== null && stepCoords.has(coord);
+
               if (isTarget) {
                 if (isConfirmed) {
                   displayValue = puzzle.answer;
                   cellClass = isCorrect
-                    ? "bg-success-soft text-success ring-2 ring-inset ring-success"
-                    : "bg-accent-soft text-accent ring-2 ring-inset ring-accent";
+                    ? "bg-success-soft text-success font-semibold ring-2 ring-inset ring-success"
+                    : "bg-accent-soft text-accent font-semibold ring-2 ring-inset ring-accent";
                 } else {
                   displayValue = "?";
                   cellClass =
-                    "bg-danger-soft/75 text-danger ring-2 ring-inset ring-danger";
+                    "bg-danger-soft/75 text-danger font-semibold ring-2 ring-inset ring-danger";
                 }
               } else if (cell !== null) {
                 displayValue = cell;
-                cellClass = "bg-surface text-foreground";
-              } else if (showFullSolution) {
+                cellClass = "bg-surface text-foreground font-semibold";
+              } else if (showFullSolution || isStepCell) {
                 displayValue = solutionSymbol;
-                cellClass = "bg-surface-muted/40 text-muted";
+                cellClass = "bg-surface-muted/80 text-foreground/70 font-medium";
               }
 
               return (
@@ -114,9 +124,11 @@ export function LatinSquareGrid({
                         }`
                       : cell !== null
                       ? `Cell ${coord}: ${cell}`
+                      : showFullSolution || isStepCell
+                      ? `Cell ${coord}: ${solutionSymbol} (solution step)`
                       : `Cell ${coord}: Empty`
                   }
-                  className={`flex select-none items-center justify-center border-[0.5px] border-border font-mono font-semibold transition-colors duration-150 ${cellDimensions} ${cellClass}`}
+                  className={`flex select-none items-center justify-center border-[0.5px] border-border font-mono transition-colors duration-150 ${cellDimensions} ${cellClass}`}
                 >
                   {displayValue}
                 </div>

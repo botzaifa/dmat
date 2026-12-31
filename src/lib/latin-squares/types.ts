@@ -11,6 +11,27 @@ export function formatCellCoordinate(row: number, col: number): string {
   return `${colLabel}${rowLabel}`;
 }
 
+const STEP_COORDINATE_PATTERN = /[αβγδε][1-5]/g;
+
+/**
+ * Extracts all cell coordinates (e.g. "β1", "γ4") referenced in ordered
+ * Latin Square Solution Path step descriptions.
+ */
+export function extractSolutionStepCoordinates(
+  steps: readonly string[]
+): Set<string> {
+  const coords = new Set<string>();
+  for (const step of steps) {
+    const matches = step.match(STEP_COORDINATE_PATTERN);
+    if (matches) {
+      for (const coord of matches) {
+        coords.add(coord);
+      }
+    }
+  }
+  return coords;
+}
+
 export const GRID_SIZE = 5;
 
 export const QUESTIONS_PER_SESSION = 20;
